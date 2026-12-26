@@ -1766,6 +1766,14 @@ function nameTag(name,x,y){
   ctx.fillStyle='#8a2a86';ctx.fillText(name,cx,y-20);ctx.restore();
 }
 function pill(x,y,w,text){ctx.fillStyle='rgba(253,251,248,.93)';ctx.strokeStyle='#bf537d';ctx.lineWidth=1.5;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,42,21);else ctx.rect(x,y,w,42);ctx.fill();ctx.stroke();ctx.fillStyle='#9f4170';ctx.fillText(text,x+w/2,y+22)}
+/* 토끼가 버튼 밑으로 들어가면 버튼을 흐리게 하고 터치를 통과시켜 토끼를 끌어낼 수 있게 해요 */
+function freeBunny(p){
+  const r=cv.getBoundingClientRect(), k=r.width/450, x0=r.left+(p.x-32)*k, x1=r.left+(p.x+32)*k, y0=r.top+(p.y-80)*k, y1=r.top+(p.y+8)*k;
+  for(const b of ui.querySelectorAll('#weapon,#snacks button,#pause')){
+    const q=b.getBoundingClientRect(), under=q.left<x1&&q.right>x0&&q.top<y1&&q.bottom>y0;
+    b.style.pointerEvents=under?'none':''; b.style.opacity=under?'.35':'';
+  }
+}
 function draw(){
   const g=run, a=g.art, p=g.me;
   ctx.setTransform(2,0,0,2,0,0); ctx.drawImage(a.bg,0,0,450,800);
@@ -1804,6 +1812,7 @@ function draw(){
   pill(208,14,104,'⏱ '+Math.ceil(g.time)); pill(330,14,108,'🥕 '+g.got);
   ctx.font='27px "Gaegu", sans-serif';
   for(const t of g.texts){const y=t.y-(1-Math.min(1,t.life))*26,x=clamp(t.x,110,340);ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(t.text,x,y);ctx.fillStyle=t.color;ctx.fillText(t.text,x,y)}
+  freeBunny(p);
   const cd=document.getElementById('cd'), w=document.getElementById('weapon');
   if(cd){cd.textContent=g.uses<=0?'끝':g.cd>0?Math.ceil(g.cd)+'초':g.uses+'번';w.disabled=g.cd>0||g.uses<=0}
 }
