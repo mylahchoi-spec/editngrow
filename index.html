@@ -1147,9 +1147,12 @@ function eat(id){
 const KEY='nyang-daesodong-v1';
 let SAVE={};
 try{SAVE=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-/* 복구 링크(?restore=cherry): 이 브라우저에서 한 번만 적용돼요. 당근은 다음에 고르는 토끼가 받아요 */
-if(new URLSearchParams(location.search).get('restore')==='cherry'&&!SAVE.restored){
-  SAVE.restored=1; SAVE.nick='체리요정'; SAVE.gift=3900; delete SAVE.last;
+/* 복구 링크(?restore=cherry): 당근 3900개와 여왕 대관식 1회. 이 브라우저에서 한 번만 적용돼요 */
+const crown1=r=>{r.cleared=5;r.queen=Math.max(r.queen||0,1)};
+if(new URLSearchParams(location.search).get('restore')==='cherry'&&SAVE.restored!==2){
+  const got=SAVE.restored===1&&!SAVE.gift&&SAVE[SAVE.last]; /* 당근만 먼저 받은 경우 */
+  if(got)crown1(got); else{SAVE.nick='체리요정';SAVE.gift=3900;delete SAVE.last}
+  SAVE.restored=2;
   try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}
 }
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
@@ -1376,9 +1379,40 @@ function closet(tab='옷'){
   on('#toshop',()=>shop(slots[tab]?tab:'옷')); on('#back',lobby);
 }
 function select(){
-  screen(`<h2>누구랑 놀까?</h2><p style="margin-top:-6px">${SAVE.gift?`<b>당근 ${SAVE.gift}개</b>를 받을 토끼를 골라요`:'친구마다 하나씩 골라요'}<br>당근과 옷은 토끼마다 따로 저장돼요</p>
-  <div class="grid">${BUNNIES.map(b=>{const s=SAVE[b.id];return `<button class="card" data-b="${b.id}">${sized(bunnySvg(b,s||null,{force:{cup:1}}),104)}<b>${b.name}</b>${b.desc}<br>🥕 ${s?s.carrots:0} · 👑 ${s?s.cleared:0}/5</button>`}).join('')}</div>`);
-  on('[data-b]',el=>{sfx.pick();cur=BUNNIES.find(b=>b.id===el.dataset.b);SAVE.last=cur.id;if(SAVE.gift){const s=me();s.carrots=Math.max(s.carrots,SAVE.gift);s.total=Math.max(s.total||0,SAVE.gift);delete SAVE.gift}persist();selLv=Math.min(5,me().cleared+1);selMap=selLv-1;lobby()});
+  screen(`<h2>누구랑 놀까?</h2><p style="margin-top:-6px">${SAVE.gift?`<b>당근 ${SAVE.gift}개와 👑 1번</b>을 받을 토끼를 골라요`:'친구마다 하나씩 골라요'}<br>당근과 옷은 토끼마다 따로 저장돼요</p>
+  <div class="grid">${BUNNIES.map(b=>{const s=SAVE[b.id];return `<button class="card" data-b="${b.id}">${sized(bunnySvg(b,s||null,{force:{cup:1}}),104)}<b>${b.name}</b>${b.desc}<br>🥕 ${s?s.carrots:0} · 👑 ${s?s.cleared:0}/5</button>`}).join('')}</div>
+  <button class="btn sub" id="backup">💾 기록 백업·불러오기</button>`);
+  on('#backup',backup);
+  on('[data-b]',el=>{sfx.pick();cur=BUNNIES.find(b=>b.id===el.dataset.b);SAVE.last=cur.id;if(SAVE.gift){const s=me();s.carrots=Math.max(s.carrots,SAVE.gift);s.total=Math.max(s.total||0,SAVE.gift);crown1(s);delete SAVE.gift}persist();selLv=Math.min(5,me().cleared+1);selMap=selLv-1;lobby()});
+}
+/* ================= 기록 백업: 코드를 복사해 두면 다른 기기에서도 불러와요 ================= */
+const toCode=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
+function fromCode(t){
+  const bytes=Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
+  /* 남이 준 코드에 화면을 바꾸는 글자가 섞여 있어도 지워요 */
+  const o=JSON.parse(new TextDecoder().decode(bytes),(k,v)=>typeof v==='string'?v.replace(/[<>"`]/g,''):v);
+  if(!o||typeof o!=='object'||!(o.nick||BUNNIES.some(b=>o[b.id])))throw new Error('not a save');
+  return o;
+}
+function backup(){
+  const box='width:100%;box-sizing:border-box;height:110px;font-size:13px;padding:10px;border:3px solid #ff72a8;border-radius:18px;background:#fff;color:#3f1c4a;flex:none;word-break:break-all;-webkit-user-select:text;user-select:text';
+  screen(`<h2>기록 백업</h2><p>아래 코드를 복사해서<br>메모장에 붙여 두세요</p>
+  <textarea id="out" readonly style="${box}">${toCode(SAVE)}</textarea><button class="btn" id="copy">📋 복사하기</button>
+  <p>불러오려면 코드를 붙여 넣어요<br><small>지금 기록은 불러온 기록으로 바뀌어요</small></p>
+  <textarea id="in" style="${box}" placeholder="여기에 붙여넣기"></textarea>
+  <button class="btn" id="load">불러오기</button><p id="msg"></p><button class="btn sub" id="back">돌아가기</button>`);
+  const out=ui.querySelector('#out'), inp=ui.querySelector('#in'), msg=t=>ui.querySelector('#msg').textContent=t;
+  inp.onkeydown=out.onkeydown=e=>e.stopPropagation();
+  on('#copy',async()=>{try{await navigator.clipboard.writeText(out.value);msg('복사했어요!')}catch(e){out.select();msg('코드를 꾹 눌러 직접 복사해 주세요')}});
+  let sure=false;
+  on('#load',()=>{
+    let o;try{o=fromCode(inp.value)}catch(e){sfx.nope();sure=false;return msg('코드가 맞지 않아요. 처음부터 끝까지 복사했는지 봐 주세요')}
+    if(!sure){sure=true;return msg('지금 기록을 바꿀게요. 불러오기를 한 번 더 눌러요')}
+    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return msg('이 브라우저에는 저장할 수 없어요')}
+    location.replace(location.pathname);
+  });
+  inp.oninput=()=>sure=false;
+  on('#back',select);
 }
 function lobby(){
   const s=me(), max=Math.min(5,s.cleared+1); selMap=Math.min(selMap,selLv-1);
