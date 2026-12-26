@@ -1112,6 +1112,8 @@ function tiara(lv){
 STK.juice=()=>hp('M-18 -22 H18 L13 32 H-13Z','#ffab2d')+P('M-15 -8 H15','none','#ffd57d',6)+P('M4 -22 L16 -46','none',DK,8)+P('M4 -22 L16 -46','none','#42cdff',4)+G(-16,-24,.7,carrot(0,-4,1),-30)+face(0,6,1,DK);
 STK.cake=()=>hp('M-30 -6 H30 V28 H-30Z','#ffca7d')+P('M-30 10 H30','none','#fff',7)+hp('M-34 -10 Q-34 -24 -16 -24 H16 Q34 -24 34 -10 Q28 4 18 -6 Q10 8 0 -4 Q-10 8 -18 -6 Q-28 4 -34 -10Z','#fff6ee')+carrot(0,-38,.75)+face(0,19,.9,DK);
 STK.tart=()=>hp('M-36 0 H36 L27 28 H-27Z','#ffa438')+P('M-22 5 V24 M-7 5 V24 M8 5 V24 M23 5 V24','none','#ed8618',3)+hp('M-36 0 Q-34 -22 0 -22 Q34 -22 36 0Z','#ff9638')+[[-18,-8],[0,-13],[18,-8]].map(([x,y])=>hp(oval(x,y,8,6),'#ffbb5e',2)).join('')+P('M0 -20 q-10 -16 -2 -16 q8 2 2 16 q4 -18 14 -10 q0 6 -14 10','#48f75d',DK,2)+face(0,10,.9,DK);
+/* 한 판에 쓸 수 있는 횟수: 무기, 당근 주스, 당근 케이크 */
+const USES=3;
 const SNACKS={juice:{name:'당근 주스',price:3,desc:'하트 1개 회복'},cake:{name:'당근 케이크',price:5,desc:'5초 동안 무적'},tart:{name:'당근 타르트',price:8,desc:'10초 동안 당근 2배'}};
 const snackIcon=(id,w)=>`<svg width="${w}" height="${w}" viewBox="-44 -52 88 92">${sticker(id,0,0)}</svg>`;
 const bag=s=>s.snacks||(s.snacks={juice:0,cake:0,tart:0});
@@ -1133,12 +1135,12 @@ function bakery(note=''){
   on('#back',lobby);
 }
 function eat(id){
-  if(!run||run.over||run.paused)return; const my=bag(me()); if(!my[id])return;
+  if(!run||run.over||run.paused)return; const my=bag(me()); if(!my[id]||run.used[id]>=USES)return;
   if(id==='juice'){if(run.hp>=run.maxHp){say(run.me.x,run.me.y-110,'하트가 가득해요','#ff3267');return}run.hp++}
   if(id==='cake')run.star=5;
   if(id==='tart')run.double=10;
-  my[id]--; persist(); sfx.nom(); say(run.me.x,run.me.y-115,SNACKS[id].name+' 냠!','#ff7408'); burst(run.me.x,run.me.y-40,20,150);
-  const b=document.querySelector(`[data-eat="${id}"]`); if(b){b.querySelector('small').textContent=my[id]; b.disabled=!my[id]}
+  my[id]--; if(id!=='tart')run.used[id]=(run.used[id]||0)+1; persist(); sfx.nom(); say(run.me.x,run.me.y-115,SNACKS[id].name+' 냠!','#ff7408'); burst(run.me.x,run.me.y-40,20,150);
+  const b=document.querySelector(`[data-eat="${id}"]`); if(b){const n=id==='tart'?my[id]:Math.min(my[id],USES-run.used[id]); b.querySelector('small').textContent=n; b.disabled=!n}
 }
 
 /* ================= 저장 ================= */
@@ -1330,7 +1332,7 @@ function guide(){
   ${step('👑','대마왕냥의 털실공','맞으면 하트가 줄어요. 무적 별도<br>무기도 안 통해요 (레벨 5)')}
   ${step('⏱️','끝까지 버텨요','시간이 다 되면 대관식!')}
   ${step('🥕','당근을 모아요','보석함·하트 풍선도 챙겨요')}
-  ${step('🧁','간식과 무기','아래 버튼을 눌러서 써요')}
+  ${step('🧁','간식과 무기','아래 버튼을 눌러서 써요<br>무기·주스·케이크는 한 판에 3번까지')}
   ${step('👗','꾸미기','마켓에서 사고<br>옷장에서 갈아입어요')}
   <button class="btn" id="next">알았어, 시작!</button>`);
   on('#skip',enter); on('#next',enter);
@@ -1557,10 +1559,10 @@ async function start(){
   if(loading)return; loading=true; audio();
   let art; try{art=await loadArt()}catch(e){screen('<h2>그림을 불러오지 못했어요</h2><button class="btn" id="back">돌아가기</button>');on('#back',lobby);return}finally{loading=false}
   const L=LEVELS[selLv-1], s=me(), maxHp=3+(has('locket')?1:0);
-  ui.innerHTML=`<button class="hudbtn" id="pause">⏸</button>${s.weapon?`<button class="hudbtn" id="weapon">${item(s.weapon).icon}<small id="cd">사용</small></button>`:''}`;
-  ui.innerHTML+=`<div id="snacks">${Object.keys(SNACKS).map(id=>`<button class="hudbtn" data-eat="${id}" ${bag(s)[id]?'':'disabled'}>${snackIcon(id,40)}<small>${bag(s)[id]}</small></button>`).join('')}</div>`;
+  ui.innerHTML=`<button class="hudbtn" id="pause">⏸</button>${s.weapon?`<button class="hudbtn" id="weapon">${item(s.weapon).icon}<small id="cd">${USES}번</small></button>`:''}`;
+  ui.innerHTML+=`<div id="snacks">${Object.keys(SNACKS).map(id=>`<button class="hudbtn" data-eat="${id}" ${bag(s)[id]?'':'disabled'}>${snackIcon(id,40)}<small>${id==='tart'?bag(s)[id]:Math.min(bag(s)[id],USES)}</small></button>`).join('')}</div>`;
   app.classList.add('playing'); bits=[]; party=0;
-  run={art,L,lv:selLv,time:L.time,hp:maxHp,maxHp,got:0,inv:2,star:0,double:0,magnet:0,freeze:0,cd:0,weapon:s.weapon,paused:false,over:false,
+  run={art,L,lv:selLv,time:L.time,hp:maxHp,maxHp,got:0,inv:2,star:0,double:0,magnet:0,freeze:0,cd:0,uses:USES,used:{},weapon:s.weapon,paused:false,over:false,
      me:{x:225,y:700,face:1,t:0},traps:[],slow:0,items:[],texts:[],balls:[],lure:null,
      cats:L.cats.map((type,i)=>({type,x:60+(i*330/Math.max(1,L.cats.length-1)),y:345+(i%2)*40,vx:0,vy:0,t:rand(0,9),stun:0,flee:0,bubble:0,dash:rand(2,4),warn:0,go:0,near:0,shoot:3})),
      spawn:{carrot:0,chest:6,heart:9,bonus:4,gold:13}};
@@ -1583,7 +1585,7 @@ function pause(){
   d.querySelector('#quit').onclick=()=>{me().carrots+=run.got;me().total=(me().total||0)+run.got;persist();lobby()};
 }
 function useWeapon(){
-  if(!run||run.cd>0||run.paused||run.over)return; const w=item(run.weapon), p=run.me; run.cd=w.cd;
+  if(!run||run.cd>0||run.uses<=0||run.paused||run.over)return; const w=item(run.weapon), p=run.me; run.cd=w.cd; run.uses--;
   if(run.weapon==='yarn'){sfx.yarn();run.lure={x:clamp(p.x+(p.x<225?160:-160),AREA.x0,AREA.x1),y:clamp(p.y-120,AREA.y0,AREA.y1),life:4};say(run.lure.x,run.lure.y-40,'털실이다옹!','#fd1470')}
   if(run.weapon==='bubble'){sfx.bubble();run.cats.filter(c=>c.type!=='boss').sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y)).slice(0,2).forEach(c=>{c.bubble=4;say(c.x,c.y-90,'뽀글!','#1b93f4')})}
   if(run.weapon==='wand'){sfx.wand();run.cats.filter(c=>c.type!=='boss').forEach(c=>{c.flee=3.5;burst(c.x,c.y-40,18,160)});say(p.x,p.y-110,'별빛 얍!','#cc35ff')}
@@ -1753,7 +1755,7 @@ function draw(){
   ctx.font='27px "Gaegu", sans-serif';
   for(const t of g.texts){const y=t.y-(1-Math.min(1,t.life))*26,x=clamp(t.x,110,340);ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.lineJoin='round';ctx.strokeText(t.text,x,y);ctx.fillStyle=t.color;ctx.fillText(t.text,x,y)}
   const cd=document.getElementById('cd'), w=document.getElementById('weapon');
-  if(cd){cd.textContent=g.cd>0?Math.ceil(g.cd)+'초':'사용';w.disabled=g.cd>0}
+  if(cd){cd.textContent=g.uses<=0?'끝':g.cd>0?Math.ceil(g.cd)+'초':g.uses+'번';w.disabled=g.cd>0||g.uses<=0}
 }
 
 /* ================= 여왕 사진관: 사진은 이 기기 밖으로 나가지 않아요 ================= */
