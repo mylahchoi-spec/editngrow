@@ -1093,11 +1093,11 @@ add(2,'악세사리','pearls','진주 목걸이',30,'동글동글 진주',{pearl
 add(3,'악세사리','earring','별 귀걸이',35,'달랑달랑 별',{earring:1});
 for(const [id,lv] of Object.entries({princess:4,cape:3,glasses:2,wings:3,locket:2,bubble:2,wand:4}))ITEMS.find(i=>i.id===id).lv=lv;
 const LEVELS=[
- {time:30,cats:['n','n'],speed:68,slime:0,spike:0,title:'새싹 공주',gem:'#76f955'},
- {time:35,cats:['n','n','n'],speed:122,slime:3,spike:2,title:'딸기 공주',gem:'#ff4f72'},
- {time:40,cats:['n','n','c','c'],speed:120,slime:3,spike:2,title:'무지개 공주',gem:'#ffac30'},
- {time:45,cats:['n','n','n','c'],speed:120,slime:3,spike:3,title:'진주 공주',gem:'#72d4ff'},
- {time:45,cats:['n','n','n','c','boss'],speed:110,slime:3,spike:4,shoot:2.8,ball:185,title:'별빛 여왕',gem:'#ff52ba'},
+ {time:40,cats:['n','n','n'],speed:105,slime:0,spike:0,title:'새싹 공주',gem:'#76f955'},
+ {time:45,cats:['n','n','n','n'],speed:145,slime:3,spike:2,title:'딸기 공주',gem:'#ff4f72'},
+ {time:50,cats:['n','n','n','c','c'],speed:132,slime:3,spike:3,title:'무지개 공주',gem:'#ffac30'},
+ {time:55,cats:['n','n','n','c','c'],speed:138,slime:3,spike:4,title:'진주 공주',gem:'#72d4ff'},
+ {time:60,cats:['n','n','n','c','boss'],speed:125,slime:3,spike:4,shoot:2.4,ball:205,title:'별빛 여왕',gem:'#ff52ba'},
 ];
 const MAPNAMES=MAPS.map(m=>m.n.slice(3));
 
@@ -1306,12 +1306,28 @@ function title(){
   on('#go',guide);
 }
 /* ================= 게임 방법 ================= */
+function trapIcon(kind){
+  const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+  if(kind==='slime'){
+    x.fillStyle='#7b3fd0';x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.ellipse(48,54,42,22,0,0,6.29);x.stroke();x.fill();
+    x.fillStyle='#b884ff';[[30,50,9],[60,56,12],[72,46,6]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,6.29);x.fill()});
+  }else{
+    x.fillStyle='#3d0a5c';x.strokeStyle='#fff';x.lineWidth=4;x.lineJoin='round';x.beginPath();
+    for(let i=0;i<16;i++){const a=i*Math.PI/8,r=i%2?20:40;x.lineTo(48+Math.cos(a)*r,48+Math.sin(a)*r)}x.closePath();x.stroke();x.fill();
+    x.fillStyle='#ff2e63';[39,57].forEach(a=>{x.beginPath();x.arc(a,46,5,0,6.29);x.fill()});
+  }
+  return `<img alt="" src="${c.toDataURL()}" style="width:40px;height:40px;vertical-align:middle">`;
+}
 function guide(){
   const step=(icon,head,body)=>`<div class="how"><i>${icon}</i><div><b>${head}</b><br>${body}</div></div>`;
   screen(`<h2>이렇게 놀아요</h2>
   <button class="btn sub" id="skip" style="align-self:flex-end;margin:-4px 0 4px">건너뛰기 ▶▶</button>
   ${step('👆','누른 채 끌어요','손가락·커서를 토끼가 따라와요')}
   ${step('🐱','냥이를 피해요','부딪히면 하트가 하나 줄어요')}
+  ${step(trapIcon('slime'),'끈적이 함정','밟으면 잠깐 느려져요 (레벨 2부터)')}
+  ${step(trapIcon('spike'),'가시 함정','밟으면 하트가 하나 줄어요 (레벨 2부터)')}
+  ${step('⚡','주황 냥이의 돌진','머리에 ! 가 뜨면 얼른 피해요 (레벨 3부터)')}
+  ${step('👑','대마왕냥의 털실공','맞으면 하트가 줄어요. 무적 별도<br>무기도 안 통해요 (레벨 5)')}
   ${step('⏱️','끝까지 버텨요','시간이 다 되면 대관식!')}
   ${step('🥕','당근을 모아요','보석함·하트 풍선도 챙겨요')}
   ${step('🧁','간식과 무기','아래 버튼을 눌러서 써요')}
@@ -1659,7 +1675,7 @@ function update(dt){
     return it.life>0;
   });
   if(run.lure&&(run.lure.life-=dt)<=0)run.lure=null;
-  const R=(has('wings')?32:41)*SC;
+  const R=(has('wings')?32:41)*.8;
   for(const c of run.cats){
     c.t+=dt; c.near-=dt; c.stun-=dt; c.flee-=dt; c.bubble-=dt;
     const boss_=c.type==='boss'; if(!boss_&&(c.bubble>0||run.freeze>0))continue;
@@ -1677,7 +1693,7 @@ function update(dt){
     for(const o of run.cats){if(o===c)continue;const dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy)||1;if(d<70*SC){c.vx+=dx/d*260*dt;c.vy+=dy/d*260*dt}}
     c.x=clamp(c.x+c.vx*dt,AREA.x0,AREA.x1); c.y=clamp(c.y+c.vy*dt,AREA.y0,AREA.y1);
     if(boss&&c.flee<=0){c.shoot-=dt;if(c.shoot<=0){c.shoot=L.shoot;const a=Math.atan2(p.y-c.y,p.x-c.x);run.balls.push({x:c.x,y:c.y,vx:Math.cos(a)*L.ball,vy:Math.sin(a)*L.ball,life:4})}}
-    const d=Math.hypot(p.x-c.x,(p.y-c.y)*1.4), r=boss?58*SC:R;
+    const d=Math.hypot(p.x-c.x,(p.y-c.y)*1.4), r=boss?58*.8:R;
     if(c.flee<=0&&d<r)hurt(boss);
     else if(c.flee<=0&&d<r+22*SC&&c.near<=0&&run.inv<=0&&p.moving){c.near=4;run.got++;say(p.x,p.y-115,'아슬아슬! +1 🥕','#ff7408');sfx.near()}
     if(!run||run.over)return;
