@@ -1147,9 +1147,12 @@ function eat(id){
 const KEY='nyang-daesodong-v1';
 let SAVE={};
 try{SAVE=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-/* 복구 링크(?restore=cherry): 당근 3900개와 여왕 대관식 1회.
+/* 복구 링크(?restore=cherry): 당근 3900개, 여왕 대관식 1회, 샀던 아이템.
    당근은 한 번만 주고, 단계와 여왕 기록은 링크를 다시 열어도 채워 줘요 */
-const crown1=r=>{r.cleared=5;r.queen=Math.max(r.queen||0,1)};
+/* 샀던 아이템도 돌려줘요. 비어 있는 칸에만 착용해요 */
+const crown1=r=>{r.cleared=5;r.queen=Math.max(r.queen||0,1);
+  r.owned=[...new Set([...(r.owned||[]),'rainbowgown','locket','wand','bubble','yarn'])];
+  r.dress=r.dress||'rainbowgown';r.weapon=r.weapon||'wand'};
 if(new URLSearchParams(location.search).get('restore')==='cherry'){
   /* 당근을 받은 토끼, 없으면 마지막에 고른 토끼 */
   let got=Object.values(SAVE).filter(r=>r&&typeof r==='object'&&r.total>=3900);
