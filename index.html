@@ -1384,11 +1384,13 @@ function closet(tab='옷'){
 function select(){
   screen(`<h2>누구랑 놀까?</h2><p style="margin-top:-6px">${SAVE.gift?`<b>당근 ${SAVE.gift}개와 👑 1번</b>을 받을 토끼를 골라요`:'친구마다 하나씩 골라요'}<br>당근과 옷은 토끼마다 따로 저장돼요</p>
   <div class="grid">${BUNNIES.map(b=>{const s=SAVE[b.id];return `<button class="card" data-b="${b.id}">${sized(bunnySvg(b,s||null,{force:{cup:1}}),104)}<b>${b.name}</b>${b.desc}<br>🥕 ${s?s.carrots:0} · 👑 ${s?s.cleared:0}/5</button>`}).join('')}</div>
-  <button class="btn sub" id="backup">💾 기록 백업·불러오기</button>`);
-  on('#backup',backup);
+  <div class="row"><button class="btn sub" id="backup">💾 기록 저장</button><button class="btn sub" id="load">📂 불러오기</button></div>
+  <p id="msg" style="font-size:16px"></p><input type="file" id="file" accept=".txt,text/plain" hidden>`);
+  on('#backup',saveFile); on('#load',()=>ui.querySelector('#file').click());
+  ui.querySelector('#msg').hidden=true; ui.querySelector('#file').onchange=e=>loadFile(e.target.files[0]);
   on('[data-b]',el=>{sfx.pick();cur=BUNNIES.find(b=>b.id===el.dataset.b);SAVE.last=cur.id;if(SAVE.gift){const s=me();s.carrots=Math.max(s.carrots,SAVE.gift);s.total=Math.max(s.total||0,SAVE.gift);crown1(s);delete SAVE.gift}persist();selLv=Math.min(5,me().cleared+1);selMap=selLv-1;lobby()});
 }
-/* ================= 기록 백업: 코드를 복사해 두면 다른 기기에서도 불러와요 ================= */
+/* ================= 기록 백업: 파일로 저장하고 파일을 골라 불러와요 ================= */
 const toCode=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))));
 function fromCode(t){
   const bytes=Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0));
@@ -1397,25 +1399,21 @@ function fromCode(t){
   if(!o||typeof o!=='object'||!(o.nick||BUNNIES.some(b=>o[b.id])))throw new Error('not a save');
   return o;
 }
-function backup(){
-  const box='width:100%;box-sizing:border-box;height:110px;font-size:13px;padding:10px;border:3px solid #ff72a8;border-radius:18px;background:#fff;color:#3f1c4a;flex:none;word-break:break-all;-webkit-user-select:text;user-select:text';
-  screen(`<h2>기록 백업</h2><p>아래 코드를 복사해서<br>메모장에 붙여 두세요</p>
-  <textarea id="out" readonly style="${box}">${toCode(SAVE)}</textarea><button class="btn" id="copy">📋 복사하기</button>
-  <p>불러오려면 코드를 붙여 넣어요<br><small>지금 기록은 불러온 기록으로 바뀌어요</small></p>
-  <textarea id="in" style="${box}" placeholder="여기에 붙여넣기"></textarea>
-  <button class="btn" id="load">불러오기</button><p id="msg"></p><button class="btn sub" id="back">돌아가기</button>`);
-  const out=ui.querySelector('#out'), inp=ui.querySelector('#in'), msg=t=>ui.querySelector('#msg').textContent=t;
-  inp.onkeydown=out.onkeydown=e=>e.stopPropagation();
-  on('#copy',async()=>{try{await navigator.clipboard.writeText(out.value);msg('복사했어요!')}catch(e){out.select();msg('코드를 꾹 눌러 직접 복사해 주세요')}});
-  let sure=false;
-  on('#load',()=>{
-    let o;try{o=fromCode(inp.value)}catch(e){sfx.nope();sure=false;return msg('코드가 맞지 않아요. 처음부터 끝까지 복사했는지 봐 주세요')}
-    if(!sure){sure=true;return msg('지금 기록을 바꿀게요. 불러오기를 한 번 더 눌러요')}
-    try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return msg('이 브라우저에는 저장할 수 없어요')}
-    location.replace(location.pathname);
-  });
-  inp.oninput=()=>sure=false;
-  on('#back',select);
+const saveMsg=t=>{const m=ui.querySelector('#msg');if(m){m.hidden=false;m.textContent=t}};
+function saveFile(){
+  const a=document.createElement('a'), url=URL.createObjectURL(new Blob([toCode(SAVE)],{type:'text/plain'}));
+  a.href=url;a.download='nyang-save.txt';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+  saveMsg('기록 파일을 저장했어요 (다운로드 폴더)');
+}
+const totalOf=o=>BUNNIES.reduce((n,b)=>n+(o[b.id]?.total||0),0);
+async function loadFile(f){
+  if(!f)return;
+  let o;try{o=fromCode(await f.text())}catch(e){sfx.nope();ui.querySelector('#file').value='';return saveMsg('기록 파일이 아니에요')}
+  /* 지금 기록이 더 많을 때만 한 번 물어봐요 */
+  if(totalOf(SAVE)>totalOf(o)&&!confirm('지금 기록이 파일보다 더 많아요. 그래도 불러올까요?')){ui.querySelector('#file').value='';return}
+  try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){return saveMsg('이 브라우저에는 저장할 수 없어요')}
+  location.replace(location.pathname);
 }
 function lobby(){
   const s=me(), max=Math.min(5,s.cleared+1); selMap=Math.min(selMap,selLv-1);
