@@ -1147,6 +1147,11 @@ function eat(id){
 const KEY='nyang-daesodong-v1';
 let SAVE={};
 try{SAVE=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+/* 복구 링크(?restore=cherry): 이 브라우저에서 한 번만 적용돼요. 당근은 다음에 고르는 토끼가 받아요 */
+if(new URLSearchParams(location.search).get('restore')==='cherry'&&!SAVE.restored){
+  SAVE.restored=1; SAVE.nick='체리요정'; SAVE.gift=3900; delete SAVE.last;
+  try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}
+}
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
 let cur=null, selLv=1, selMap=0;
 const me=()=>SAVE[cur.id]||(SAVE[cur.id]={total:0,carrots:0,cleared:0,owned:[],dress:null,acc:null,weapon:null});
@@ -1371,9 +1376,9 @@ function closet(tab='옷'){
   on('#toshop',()=>shop(slots[tab]?tab:'옷')); on('#back',lobby);
 }
 function select(){
-  screen(`<h2>누구랑 놀까?</h2><p style="margin-top:-6px">친구마다 하나씩 골라요<br>당근과 옷은 토끼마다 따로 저장돼요</p>
+  screen(`<h2>누구랑 놀까?</h2><p style="margin-top:-6px">${SAVE.gift?`<b>당근 ${SAVE.gift}개</b>를 받을 토끼를 골라요`:'친구마다 하나씩 골라요'}<br>당근과 옷은 토끼마다 따로 저장돼요</p>
   <div class="grid">${BUNNIES.map(b=>{const s=SAVE[b.id];return `<button class="card" data-b="${b.id}">${sized(bunnySvg(b,s||null,{force:{cup:1}}),104)}<b>${b.name}</b>${b.desc}<br>🥕 ${s?s.carrots:0} · 👑 ${s?s.cleared:0}/5</button>`}).join('')}</div>`);
-  on('[data-b]',el=>{sfx.pick();cur=BUNNIES.find(b=>b.id===el.dataset.b);SAVE.last=cur.id;persist();selLv=Math.min(5,me().cleared+1);selMap=selLv-1;lobby()});
+  on('[data-b]',el=>{sfx.pick();cur=BUNNIES.find(b=>b.id===el.dataset.b);SAVE.last=cur.id;if(SAVE.gift){const s=me();s.carrots=Math.max(s.carrots,SAVE.gift);s.total=Math.max(s.total||0,SAVE.gift);delete SAVE.gift}persist();selLv=Math.min(5,me().cleared+1);selMap=selLv-1;lobby()});
 }
 function lobby(){
   const s=me(), max=Math.min(5,s.cleared+1); selMap=Math.min(selMap,selLv-1);
