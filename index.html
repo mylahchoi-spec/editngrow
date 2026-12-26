@@ -1147,12 +1147,15 @@ function eat(id){
 const KEY='nyang-daesodong-v1';
 let SAVE={};
 try{SAVE=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-/* 복구 링크(?restore=cherry): 당근 3900개와 여왕 대관식 1회. 이 브라우저에서 한 번만 적용돼요 */
+/* 복구 링크(?restore=cherry): 당근 3900개와 여왕 대관식 1회.
+   당근은 한 번만 주고, 단계와 여왕 기록은 링크를 다시 열어도 채워 줘요 */
 const crown1=r=>{r.cleared=5;r.queen=Math.max(r.queen||0,1)};
-if(new URLSearchParams(location.search).get('restore')==='cherry'&&SAVE.restored!==2){
-  const got=SAVE.restored===1&&!SAVE.gift&&SAVE[SAVE.last]; /* 당근만 먼저 받은 경우 */
-  if(got)crown1(got); else{SAVE.nick='체리요정';SAVE.gift=3900;delete SAVE.last}
-  SAVE.restored=2;
+if(new URLSearchParams(location.search).get('restore')==='cherry'){
+  /* 당근을 받은 토끼, 없으면 마지막에 고른 토끼 */
+  let got=Object.values(SAVE).filter(r=>r&&typeof r==='object'&&r.total>=3900);
+  if(!got.length&&SAVE[SAVE.last]&&SAVE.restored)got=[SAVE[SAVE.last]];
+  if(SAVE.restored&&!SAVE.gift&&got.length)got.forEach(crown1);
+  else{SAVE.nick='체리요정';SAVE.gift=3900;delete SAVE.last;SAVE.restored=1}
   try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}
 }
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(SAVE))}catch(e){}};
