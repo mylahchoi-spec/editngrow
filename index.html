@@ -1319,13 +1319,13 @@ function restoreNote(){
   if(new URLSearchParams(location.search).get('restore')!=='cherry')return '';
   const who=BUNNIES.filter(b=>SAVE[b.id]?.owned?.includes('rainbowgown')).map(b=>b.name).join(', ');
   const t=SAVE.gift?'복구 준비 완료!<br>토끼를 고르면 당근·단계·아이템을 받아요':`복구 완료! ${who}에게<br>단계와 아이템이 들어 있어요`;
-  return `<p style="background:#fff;border:3px solid #ff72a8;border-radius:18px;padding:8px 14px;font-size:17px">${t}</p>`;
+  return `<p style="background:#fff;border:3px solid #ff72a8;border-radius:18px;padding:4px 12px;margin:0;font-size:16px;position:absolute;top:6px;left:12px;right:64px;z-index:2;text-align:center">${t}</p>`;
 }
 function title(){
   screen(`<div class="art" style="margin-top:-24px">${titleKo()}</div>
   <div class="art small" style="width:236px;margin-top:-30px">${titleEn()}</div>
   <div class="row" style="align-items:flex-end;margin:6px 0">${[1,0,2].map(i=>`<div class="hop" style="animation-delay:${i*.2}s">${sized(bunnySvg(BUNNIES[i],null,{force:{cup:1}}),i===0?128:92)}</div>`).join('')}</div>
-  <button class="btn" id="go">시작하기</button>${restoreNote()}`);
+  ${restoreNote()}<button class="btn" id="go">시작하기</button>`);
   on('#go',guide);
 }
 /* ================= 게임 방법 ================= */
