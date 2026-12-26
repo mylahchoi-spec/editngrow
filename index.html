@@ -952,7 +952,7 @@ const old_logoEn2=()=>svgBox(450,300,bigHeart(225,150,2,'#ffd9f0','#ff8fd0')+enR
 const NEON=['#ff8edc','#9db2ff','#72e2ff','#c795ff','#72f2bd','#ffe03d'], EDGE='#a870e6';
 const ADV={W:.98,M:.9,O:.74,H:.72,A:.72,Y:.66,E:.62,P:.66,'!':.42,'?':.58,',':.3,' ':.3};
 const advance=c=>c===' '?.34:(ADV[c]??(c>='가'&&c<='힣'?.99:.68))*(c>='가'&&c<='힣'?.73:.9);
-const puffFilter=(id,b,dx,dy,sc)=>`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${b}" result="h"/><feOffset in="h" dx="${-dx}" dy="${-dy}" result="up"/><feComposite in="SourceAlpha" in2="up" operator="out" result="low"/><feFlood flood-color="#7a22c8" flood-opacity=".22"/><feComposite in2="low" operator="in" result="shade"/><feOffset in="h" dx="${dx}" dy="${dy}" result="down"/><feComposite in="SourceAlpha" in2="down" operator="out" result="high"/><feFlood flood-color="#ffffff" flood-opacity=".5"/><feComposite in2="high" operator="in" result="light"/><feSpecularLighting in="h" surfaceScale="${sc}" specularConstant=".5" specularExponent="30" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="shine"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/><feMergeNode in="shine"/></feMerge></filter>`;
+const puffFilter=(id,b,dx,dy,sc)=>`<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="${b}" result="h"/><feOffset in="h" dx="${-dx}" dy="${-dy}" result="up"/><feComposite in="SourceAlpha" in2="up" operator="out" result="low"/><feFlood flood-color="#7a22c8" flood-opacity=".22"/><feComposite in2="low" operator="in" result="shade"/><feOffset in="h" dx="${dx}" dy="${dy}" result="down"/><feComposite in="SourceAlpha" in2="down" operator="out" result="high"/><feFlood flood-color="#ffffff" flood-opacity=".38"/><feComposite in2="high" operator="in" result="light"/><feSpecularLighting in="h" surfaceScale="${sc}" specularConstant=".5" specularExponent="30" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="shine"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/><feMergeNode in="shine"/></feMerge></filter>`;
 const mochiDefs=`<defs>${NEON.map((c,i)=>`<linearGradient id="mc${i}" x1="0" y1="0" x2="0" y2="1"><stop offset=".08" stop-color="${tint(c,.3)}"/><stop offset=".42" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></linearGradient>`).join('')}<filter id="glass" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="h"/><feSpecularLighting in="h" surfaceScale="2.4" specularConstant=".45" specularExponent="28" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="46"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="shine"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shine"/></feMerge></filter>${puffFilter('puff',2.6,3,5,4)}${puffFilter('puffS',1.7,1.8,3,3)}</defs>`;
 function mochi(text,cx,y,size,k=0,maxW=420,squish=1,tr=1){
   const chars=[...text], total=chars.reduce((a,c)=>a+advance(c),0)*size*tr, sc=Math.min(1,maxW/total), f=size*sc;
@@ -960,8 +960,12 @@ function mochi(text,cx,y,size,k=0,maxW=420,squish=1,tr=1){
   chars.forEach(c=>{
     const w=advance(c)*f*tr; const px=x+w/2; x+=w; if(c===' ')return; const ko=c>='가'&&c<='힣';
     const mid=Math.floor(chars.filter(x=>x!==' ').length/2), g=n===0?0:n===mid?5:1+(n-1+k)%4, odd=n%2; n++;
-    const t=(fill,stroke,sw,dy=0)=>`<text x="0" y="${dy}" font-family="${ko?'BlackHanSans':'Jua'}" font-size="${f.toFixed(1)}" text-anchor="middle" fill="${fill}" stroke="${stroke}" stroke-width="${sw.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round">${c}</text>`;
-    out=`<g transform="translate(${px.toFixed(1)} ${(y+(odd?f*.05:-f*.04)).toFixed(1)}) rotate(${odd?5:-5}) scale(1 ${squish})"><g opacity=".16">${t('#5a35b0','#5a35b0',f*.008,f*.04)}</g>${t('#6a3cbc','#6a3cbc',f*.022)}<g filter="url(#${f>125?'puff':'puffS'})">${t(`url(#mc${g})`,`url(#mc${g})`,0)}</g>${ko?t('none','#6a36b8',f*.007):''}<ellipse cx="${(-w*.22).toFixed(1)}" cy="${(-f*.67).toFixed(1)}" rx="${(f*.06).toFixed(1)}" ry="${(f*.03).toFixed(1)}" transform="rotate(-28 ${(-w*.22).toFixed(1)} ${(-f*.67).toFixed(1)})" fill="#fff"/><circle cx="${(-w*.32).toFixed(1)}" cy="${(-f*.55).toFixed(1)}" r="${(f*.018).toFixed(1)}" fill="#fff"/></g>`+out;
+    const t=(fill,stroke,sw,dy=0)=>`<text x="0" y="${dy}" font-family="${ko?'BlackHanSans':'Jua'}" font-size="${f.toFixed(1)}" text-anchor="middle" style="font-weight:${ko?400:700}" fill="${fill}" stroke="${stroke}" stroke-width="${sw.toFixed(1)}" stroke-linejoin="round" stroke-linecap="round">${c}</text>`;
+    const prev=out; if(c==='!'&&text==='깡총!'){ const u=f/100, d='M0 -84 C17 -86 27 -75 23 -60 L11 -27 C8 -19 -8 -19 -11 -27 L-23 -60 C-27 -75 -17 -86 0 -84Z M0 16 C-32 -3 -23 -27 0 -13 C23 -27 32 -3 0 16Z';
+      const line=w=>`<path d="${d}" fill="none" stroke="#6a3cbc" stroke-width="${(f*w/u).toFixed(2)}" stroke-linejoin="round"/>`;
+      const rainbow=`<linearGradient id="bangRb" gradientUnits="userSpaceOnUse" x1="-12" y1="-86" x2="12" y2="16">${[[0,'#ff4fd8'],[.22,'#ff8ff0'],[.4,'#fff94a'],[.58,'#4dffa6'],[.76,'#3ee6ff'],[1,'#b46bff']].map(([o,k])=>`<stop offset="${o}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+      out=`<g transform="translate(${(px+f*.03).toFixed(1)} ${(y-f*.02).toFixed(1)}) rotate(8)"><defs>${rainbow}</defs><g transform="scale(${u.toFixed(3)})">${line(.022)}</g><g filter="url(#puff)"><g transform="scale(${u.toFixed(3)})"><path d="${d}" fill="url(#bangRb)"/></g></g><g transform="scale(${u.toFixed(3)})">${line(.005)}<g fill="none" stroke="#fff" stroke-linecap="round"><path d="M-14 -68 Q-10 -77 0 -76" stroke-width="7"/><path d="M-15 -8 Q-13 -15 -7 -13" stroke-width="5"/></g></g></g>`+out; return; }
+    out=`<g transform="translate(${px.toFixed(1)} ${(y+(odd?f*.05:-f*.04)).toFixed(1)}) rotate(${odd?5:-5}) scale(1 ${squish})"><g opacity="${ko?.22:.16}">${t('#5a35b0','#5a35b0',ko?0:f*.008,f*(ko?.017:.04))}</g>${ko?t('#6a3cbc','#6a3cbc',f*.022):t('#6a3cbc','#6a3cbc',f*.022)}<g filter="url(#${f>125?'puff':'puffS'})">${t(`url(#mc${g})`,`url(#mc${g})`,0)}</g>${ko?t('none','#6a3cbc',f*.005):''}<ellipse cx="${(-w*.22).toFixed(1)}" cy="${(-f*.67).toFixed(1)}" rx="${(f*.06).toFixed(1)}" ry="${(f*.03).toFixed(1)}" transform="rotate(-28 ${(-w*.22).toFixed(1)} ${(-f*.67).toFixed(1)})" fill="#fff"/><circle cx="${(-w*.32).toFixed(1)}" cy="${(-f*.55).toFixed(1)}" r="${(f*.018).toFixed(1)}" fill="#fff"/></g>`+out;
   });
   return out;
 }
@@ -972,36 +976,46 @@ function balloonTitle(text,size=82){
   return `<svg viewBox="0 0 ${W} 150" style="display:block;height:${size}px;max-width:100%;margin:0 auto;overflow:visible" role="img" aria-label="${clean}">${mochiDefs}${mochi(clean,m,110,100,1,W-40)}${twinkle(14,32,1,'#fbf57e')}${twinkle(W-12,118,.85,'#ff9fe0')}</svg>`;
 }
 const balloons=root=>root.querySelectorAll('h2').forEach(h=>{const big=h.style.fontSize==='36px';h.innerHTML=balloonTitle(h.textContent,big?92:80)});
-/* 타이틀 왕관: 아치, 진주, 보석을 잔뜩 */
+/* 타이틀 왕관: 원통 음영, 유리 보석, 진주로 입체감 */
 function fancyCrown(){
-  const L='#6a2fb8';
-  const path=(d,f,w=4,s=L)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const dot=(x,y,r,f,w=2.2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${L}" stroke-width="${w}"/>`;
-  const shine=(x,y,r)=>`<circle cx="${x-r*.32}" cy="${y-r*.32}" r="${r*.3}" fill="#fff"/>`;
-  const gem=(x,y,r,f)=>dot(x,y,r+2.6,'url(#crG)')+dot(x,y,r,f,1.6)+`<circle cx="${x}" cy="${y}" r="${r}" fill="url(#crR)"/>`+shine(x,y,r);
-  const pearl=(x,y,r)=>dot(x,y,r,'url(#crP)',1.8)+shine(x,y,r);
-  const heartGem=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">${path('M0 14 C-26 -3 -16 -22 0 -9 C16 -22 26 -3 0 14Z',f,3/s)}<path d="M-11 -8 Q-7 -12 -3 -8" fill="none" stroke="#fff" stroke-width="${3/s}" stroke-linecap="round"/></g>`;
-  const spark=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -14 Q2 -2 12 0 Q2 2 0 14 Q-2 2 -12 0 Q-2 -2 0 -14Z" fill="#fff" stroke="#ff8fd8" stroke-width="${1.4/s}"/>`;
-  let o=`<defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffef0"/><stop offset=".35" stop-color="#ffee80"/><stop offset=".75" stop-color="#ffd84a"/><stop offset="1" stop-color="#dca63e"/></linearGradient><radialGradient id="crV" cx=".38" cy=".25" r=".85"><stop offset="0" stop-color="#ffd6f3"/><stop offset=".45" stop-color="#f07ad6"/><stop offset="1" stop-color="#7a35bd"/></radialGradient><radialGradient id="crP" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#ffe3f7"/><stop offset="1" stop-color="#d99ae0"/></radialGradient><radialGradient id="crR" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#3a1080" stop-opacity=".55"/></radialGradient></defs>`;
-  /* 벨벳 속감과 아치 */
-  o+=path('M-56 14 C-60 -38 -22 -52 0 -36 C22 -52 60 -38 56 14Z','url(#crV)');
-  const arch='M-58 6 C-52 -46 -16 -58 0 -40 C16 -58 52 -46 58 6';
-  o+=path(arch,'none',11)+path(arch,'none',6,'url(#crG)');
-  [[-48,-24],[-33,-40],[-16,-46],[16,-46],[33,-40],[48,-24]].forEach(([x,y])=>o+=pearl(x,y,4));
-  /* 꼭대기 장식 */
-  o+=path('M-5 -38 L-3 -54 L3 -54 L5 -38Z','url(#crG)',3)+heartGem(0,-65,.82,'#ff6fbd')+pearl(0,-45,7);
-  /* 뾰족 장식 */
-  o+=path('M-66 34 L-78 -20 Q-62 -6 -50 4 Q-42 -14 -33 -27 Q-24 -8 -18 4 Q-10 -16 0 -30 Q10 -16 18 4 Q24 -8 33 -27 Q42 -14 50 4 Q62 -6 78 -20 L66 34Z','url(#crG)',4.5);
-  o+=`<path d="M-68 -6 L-59 26 M68 -6 L59 26" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>`;
-  [[-79,-23,8],[-33,-31,7.5],[33,-31,7.5],[79,-23,8]].forEach(([x,y,r])=>o+=pearl(x,y,r));
-  o+=gem(0,-35,7,'#72e2ff')+heartGem(0,2,1.05,'#ff5fb4')+gem(-33,-2,6,'#b98bff')+gem(33,-2,6,'#b98bff')+gem(-57,11,5,'#6ff0c4')+gem(57,11,5,'#6ff0c4');
+  const E='#a86fc8';
+  const lg=(id,stops,v)=>`<linearGradient id="${id}" x1="0" y1="0" x2="${v?0:1}" y2="${v?1:0}">${stops.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const rg=(id,a,b,c)=>`<radialGradient id="${id}" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="${a}"/><stop offset=".62" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  const path=(d,f,w=1.3,s=E)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const line=(d,s,w,o=1)=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`;
+  const ball=(x,y,r,f,w=.9)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${E}" stroke-width="${w}"/>`;
+  const glint=(x,y,r)=>`<ellipse cx="${x-r*.34}" cy="${y-r*.38}" rx="${r*.3}" ry="${r*.2}" fill="#fff" transform="rotate(-35 ${x-r*.34} ${y-r*.38})"/><circle cx="${x+r*.36}" cy="${y+r*.34}" r="${r*.12}" fill="#fff" opacity=".8"/>`;
+  const gem=(x,y,r,g)=>ball(x,y+1.2,r+3.2,'url(#crS)')+ball(x,y,r+2.2,'url(#crR)')+ball(x,y,r,`url(#${g})`)+glint(x,y,r);
+  const pearl=(x,y,r)=>ball(x,y,r,'url(#crP)')+glint(x,y,r);
+  const heartGem=(x,y,s,g)=>{const h='M0 14 C-26 -3 -16 -22 0 -9 C16 -22 26 -3 0 14Z';return `<g transform="translate(${x} ${y}) scale(${s})">`+`<g transform="translate(0 -.5) scale(1.24)">${path(h,'url(#crR)',1/s)}</g>`+path(h,`url(#${g})`,.8/s)+line('M-12 -7 Q-9 -13 -3 -10','#fff',3.4,.95)+`<circle cx="7" cy="-2" r="1.8" fill="#fff" opacity=".85"/></g>`;};
+  const spark=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -14 Q2 -2 12 0 Q2 2 0 14 Q-2 2 -12 0 Q-2 -2 0 -14Z" fill="#fff" stroke="#ff9fe0" stroke-width="${1/s}"/>`;
+  let o=`<defs>`
+   +lg('crC',[[0,'#d9973a'],[.16,'#ffd95a'],[.34,'#fffbd2'],[.55,'#ffe46a'],[.8,'#f4c246'],[1,'#c9862f']])
+   +lg('crS',[[0,'#ffd95a'],[1,'#b56f2c']],1)
+   +lg('crR',[[0,'#fffef0'],[.45,'#ffe56c'],[1,'#d89a38']],1)
+   +rg('crP','#fff4fd','#f7c8ee','#b77fd0')+rg('gPink','#ffb6dc','#ff4fa6','#a8146c')+rg('gBlue','#c2f4ff','#45cdf5','#1a6fb8')+rg('gLil','#e6d2ff','#a976f5','#5a2bb0')+rg('gMint','#cffff0','#48dfb4','#128a7a')
+   +`<radialGradient id="crV" cx=".36" cy=".22" r=".9"><stop offset="0" stop-color="#ffd9f4"/><stop offset=".4" stop-color="#f276d2"/><stop offset="1" stop-color="#5f219c"/></radialGradient></defs>`;
+  /* 뒤쪽 테두리와 벨벳 속감 */
+  o+=path('M-68 26 Q0 4 68 26 Q0 44 -68 26Z','url(#crS)');
+  o+=path('M-56 22 C-64 -40 -24 -54 0 -34 C24 -54 64 -40 56 22 Q0 8 -56 22Z','url(#crV)');
+  o+=line('M-46 -16 C-40 -36 -24 -40 -12 -34','#fff',5,.55);
+  /* 아치 */
+  for(const d of ['M-58 8 C-52 -46 -16 -58 0 -38','M58 8 C52 -46 16 -58 0 -38']){ o+=line(d,E,10.5)+line(d,'url(#crR)',8.5)+line(d,'#fffde8',2.2,.9); }
+  [[-47,-24],[-33,-39],[-17,-46],[17,-46],[33,-39],[47,-24]].forEach(([x,y])=>o+=pearl(x,y,4.3));
+  o+=path('M-5 -36 L-3.5 -54 L3.5 -54 L5 -36Z','url(#crC)')+heartGem(0,-65,.86,'gPink')+pearl(0,-44,7.5);
+  /* 뾰족 장식: 그림자 한 겹 + 원통 음영 + 왼쪽 빛면 */
+  const pts='M-67 33 L-78 -20 Q-62 -6 -50 4 Q-42 -14 -33 -28 Q-24 -8 -17 4 Q-10 -16 0 -31 Q10 -16 17 4 Q24 -8 33 -28 Q42 -14 50 4 Q62 -6 78 -20 L67 33 Q0 19 -67 33Z';
+  o+=`<g transform="translate(0 3.5)">${path(pts,'url(#crS)')}</g>`+path(pts,'url(#crC)');
+  o+=line('M-73 -12 L-64 26','#fff',3,.85)+line('M-36 -20 Q-41 -10 -46 -1','#fff',3,.9)+line('M-3 -23 Q-8 -12 -13 0','#fff',3,.9)+line('M30 -20 Q26 -10 21 0','#fff',2.4,.8);
+  [[-79,-23,8.5],[-33,-32,8],[33,-32,8],[79,-23,8.5]].forEach(([x,y,r])=>o+=pearl(x,y,r));
+  o+=gem(0,-33,6.5,'gBlue')+heartGem(0,4,1.08,'gPink')+gem(-33,-2,6.5,'gLil')+gem(33,-2,6.5,'gLil')+gem(-57,11,5,'gMint')+gem(57,11,5,'gMint');
   /* 보석 띠 */
-  o+=path('M-68 24 Q0 10 68 24 L66 45 Q0 31 -66 45Z','url(#crG)',4.5);
-  o+=gem(0,28,7.5,'#ff6fbd')+gem(-25,30,5.5,'#72e2ff')+gem(25,30,5.5,'#72e2ff')+gem(-48,34,4.5,'#c99bff')+gem(48,34,4.5,'#c99bff');
-  for(let i=-6;i<=6;i++){ const x=i*10.6, k=(x/66)*(x/66); o+=pearl(x,17+k*7,3.3)+pearl(x,40+k*7,3.3); }
-  return o+spark(-62,-42,1)+spark(58,-52,1.25)+spark(92,6,.75)+spark(-92,14,.65)+spark(18,-72,.6);
+  const band='M-69 23 Q0 8 69 23 L66 46 Q0 32 -66 46Z';
+  o+=`<g transform="translate(0 4)">${path(band,'url(#crS)')}</g>`+path(band,'url(#crC)')+line('M-64 26 Q0 13 64 26','#fffde8',2.6)+line('M-62 42 Q0 29 62 42','#b9772c',2,.7);
+  o+=gem(0,27,7,'gPink')+gem(-25,29,5.5,'gBlue')+gem(25,29,5.5,'gBlue')+gem(-48,33,4.5,'gLil')+gem(48,33,4.5,'gLil');
+  for(let i=-6;i<=6;i++){ const x=i*10.6, k=(x/66)*(x/66); o+=pearl(x,16.5+k*7,3.4)+pearl(x,41+k*7,3.4); }
+  return `<g style="filter:drop-shadow(0 5px 4px rgba(90,40,150,.35))">${o}</g>`+spark(-62,-42,1)+spark(58,-52,1.25)+spark(94,6,.75)+spark(-94,14,.65)+spark(20,-72,.6);
 }
-/* 대문 타이틀과 로고 */
 /* 배경 풍선 하트 */
 const puffHeart=()=>{
   const at=(y,s,attr)=>`<path transform="translate(225 ${y}) scale(${s})" d="M0 62 C-108 -2 -74 -92 0 -42 C74 -92 108 -2 0 62Z" ${attr}/>`;
@@ -1009,11 +1023,9 @@ const puffHeart=()=>{
    +`<g filter="url(#puffH)">${at(172,2.1,'fill="url(#ht1)"')}</g><g filter="url(#puffH)">${at(170,1.82,'fill="url(#ht2)"')}</g>`
    +`<path d="M92 128 Q98 84 148 78" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".9"/><circle cx="92" cy="152" r="7" fill="#fff" opacity=".9"/>`;
 };
-const titleArt=()=>mochiDefs+puffHeart()+mochi('깡총!',228,154,158,0,370)+mochi('냥냥대소동',225,278,96,3,416)
-  
-  +G(104,-17,.77,fancyCrown(),-14)+twinkle(30,62,1.4,'#fbf57e')+twinkle(424,50,1.1)+twinkle(432,190,1.2,'#ff9fe0')+twinkle(20,200,.8)+twinkle(52,318,.9,'#d3a9ff')+satin(396,310,.5,'#ff9fe0');
-const titleKo=()=>`<svg viewBox="0 -82 450 422">${titleArt()}</svg>`;
-const logoKo=()=>`<svg viewBox="0 -82 450 422">${titleArt()}</svg>`;
+const titleArt=()=>mochiDefs+puffHeart()+G(122,16,.98,fancyCrown(),-15)+mochi('깡총!',228,154,158,0,370,1,.85)+mochi('냥냥대소동',225,248,96,3,416)+twinkle(30,62,1.4,'#fbf57e')+twinkle(424,50,1.1)+twinkle(432,190,1.2,'#ff9fe0')+twinkle(20,200,.8)+twinkle(52,318,.9,'#d3a9ff')+satin(396,310,.5,'#ff9fe0');
+const titleKo=()=>`<svg viewBox="0 -82 450 404">${titleArt()}</svg>`;
+const logoKo=()=>`<svg viewBox="0 -82 450 404">${titleArt()}</svg>`;
 const enArt=()=>mochiDefs+mochi('HOP!',225,96,116,0,330,1,.74)+mochi('MEOW',225,196,136,2,400,1,.74)+mochi('MAYHEM',225,286,112,1,410,1,.74);
 const titleEn=()=>svgBox(450,300,enArt()+twinkle(62,52,1.2,'#fbf57e')+twinkle(392,58,1,'#ff9fe0')+twinkle(430,200,.8,'#8fe9ff'));
 const logoEn=()=>svgBox(450,300,bigHeart(225,150,2,'#ffe3f5','#ffa6de')+enArt()+satin(398,44,.55,'#ff9fe0'));
@@ -1362,7 +1374,7 @@ function lobby(){
 function shop(tab){
   const s=me(), top=Math.min(5,s.cleared+1);
   const equipped=it=>s[SLOT[it.cat]]===it.id;
-  screen(`<div class="row"><h2 style="margin:0">🛍️ 당근 마켓</h2><span class="pill">🥕 ${s.carrots}</span></div>
+  screen(`<div class="row"><h2 style="margin:0">🛍️ 깡총마켓</h2><span class="pill">🥕 ${s.carrots}</span></div>
   <div class="row tabs" style="margin:10px 0">${['옷','가발','모자·왕관','구두','날개','악세사리','피하기 장비','퇴치 무기'].map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${t}</button>`).join('')}</div>
   <div class="grid">${ITEMS.filter(i=>i.cat===tab&&(!i.secret||has(i.id))).sort((a,b)=>(a.lv||1)-(b.lv||1)).map(it=>{
     const owned=has(it.id), lock=!owned&&(it.lv||1)>top, label=lock?`🔒 레벨 ${it.lv}`:!owned?`🥕 ${it.price}`:it.gear?'착용 중 ✓':equipped(it)?'벗기':'착용하기';
