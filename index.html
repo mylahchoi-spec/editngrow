@@ -1381,21 +1381,21 @@ function title(){
   <div class="art small" style="width:236px;margin-top:-30px">${titleEn()}</div>
   <div class="row" style="align-items:flex-end;margin:6px 0">${[1,0,2].map(i=>`<div class="hop" style="animation-delay:${i*.2}s">${sized(bunnySvg(BUNNIES[i],null,{force:{cup:1}}),i===0?128:92)}</div>`).join('')}</div>
   <button class="btn" id="go">시작하기</button>`);
-  on('#go',guide);
+  on('#go',()=>guide());
 }
 /* ================= 게임 방법 ================= */
-function guide(){
+function guide(page=1){
   const step=(icon,head,body)=>`<div class="how"><i>${icon}</i><div><b>${head}</b><br>${body}</div></div>`;
-  screen(`<h2>이렇게 놀아요</h2>
+  const pages={
+    1:['이렇게 놀아요',[['👆','누른 채 끌어요','손가락·커서를 토끼가 따라와요'],['🐱','냥이를 피해요','부딪히면 하트가 하나 줄어요'],['⏱️','끝까지 버텨요','시간이 다 되면 대관식!'],['🥕','당근을 모아요','아슬아슬 피해도 당근 +1'],['🧁','간식과 무기','아래 버튼을 눌러서 써요'],['👗','꾸미기','마켓에서 사고<br>옷장에서 갈아입어요']],'다음: 함정 알아보기 ▶'],
+    2:['조심해요!',[['🟣','끈적 웅덩이','밟으면 느려져요 (2레벨부터)'],['✴️','뾰족 가시','밟으면 하트가 줄어요 (2레벨부터)'],['❗','돌진 냥이','! 가 뜨면 얼른 비켜요'],['👿','대마왕 (5레벨)','털실공을 던져요<br>방어도 공격도 안 통해요']],'다음: 도움 아이템 ▶'],
+    3:['도움이 돼요!',[['⭐','무적 별 · 🧲 자석','잠깐 안 다치고, 당근이 끌려와요'],['❄️','얼음 · 당근 비','냥이가 멈추고, 당근이 쏟아져요'],['🎈','하트 풍선','하트를 채워 줘요'],['🎁','보석함 · 황금 당근','당근을 한꺼번에 받아요'],['🛡️','방어 · 공격 아이템','마켓에서 사요<br>한 판 쓰면 사라져요']],'알았어, 시작!']};
+  const [title,list,label]=pages[page];
+  screen(`<h2>${title}</h2>
   <button class="btn sub" id="skip" style="align-self:flex-end;margin:-4px 0 4px">건너뛰기 ▶▶</button>
-  ${step('👆','누른 채 끌어요','손가락·커서를 토끼가 따라와요')}
-  ${step('🐱','냥이를 피해요','부딪히면 하트가 하나 줄어요')}
-  ${step('⏱️','끝까지 버텨요','시간이 다 되면 대관식!')}
-  ${step('🥕','당근을 모아요','보석함·하트 풍선도 챙겨요')}
-  ${step('🧁','간식과 무기','아래 버튼을 눌러서 써요')}
-  ${step('👗','꾸미기','마켓에서 사고<br>옷장에서 갈아입어요')}
-  <button class="btn" id="next">알았어, 시작!</button>`);
-  on('#skip',enter); on('#next',enter);
+  ${list.map(x=>step(...x)).join('')}
+  <button class="btn" id="next">${label}</button>`);
+  on('#skip',enter); on('#next',()=>page<3?guide(page+1):enter());
 }
 /* ================= 별명: 이 기기에만 저장 ================= */
 function nickname(then){
