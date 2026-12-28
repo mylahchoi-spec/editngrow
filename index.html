@@ -136,6 +136,7 @@
   .btn.sub{font-size:20px;background:linear-gradient(#d6f6ff,#a9e2ff);box-shadow:0 0 0 2px #93a6f2,0 4px 0 #93a6f2;text-shadow:-1.5px 0 #7b7fe0,1.5px 0 #7b7fe0,0 -1.5px #7b7fe0,0 1.5px #7b7fe0,1px 1px #7b7fe0,-1px -1px #7b7fe0,1px -1px #7b7fe0,-1px 1px #7b7fe0,0 3px #7b7fe0}
   .btn:disabled{filter:grayscale(.5) opacity(.75)}
   .card b{font-family:'Gaegu',sans-serif;font-weight:700;font-size:32px;color:#c257c8}
+  .court .btn,.court .btn.sub{font-size:21px;white-space:nowrap;padding-left:14px;padding-right:14px;margin-left:5px;margin-right:5px}
 </style>
 </head>
 <body>
@@ -1339,7 +1340,7 @@ function tuneNote(T,i,at){
 }
 function tuneTick(){
   if(!AC||AC.state!=='running'||muted)return;
-  const want=run&&!run.over?(run.paused?'':run.lv===5?'boss':'game'):ui.querySelector('.screen.court')?'party':'menu';
+  const want=brick&&!brick.over?(brick.paused?'':'game'):run&&!run.over?(run.paused?'':run.lv===5?'boss':'game'):ui.querySelector('.screen.court')?'party':'menu';
   const now=AC.currentTime;
   if(want!==tuneNow){tuneNow=want;tuneStep=0;tuneNext=now+.08}
   if(!want||now<tuneHold){tuneStep=0;tuneNext=Math.max(tuneHold,now)+.08;return}
@@ -1372,7 +1373,7 @@ function fxStep(dt){
 /* ================= 화면 ================= */
 const ui=document.getElementById('ui'), app=document.getElementById('app'), cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 document.documentElement.style.setProperty('--deco',"url('data:image/svg+xml;charset=utf-8,"+encodeURIComponent(clean(menuBg().replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="450" height="800" '))).replace(/'/g,'%27')+"')");
-function screen(html,cls=''){ui.innerHTML=`<div class="screen ${cls}">${html}</div>`;balloons(ui);app.classList.remove('playing');run=null;party=0;bits=[];return ui.firstChild;}
+function screen(html,cls=''){ui.innerHTML=`<div class="screen ${cls}">${html}</div>`;balloons(ui);app.classList.remove('playing');run=null;brick=null;party=0;bits=[];return ui.firstChild;}
 const on=(sel,fn)=>ui.querySelectorAll(sel).forEach(el=>el.onclick=()=>{sfx.tap();fn(el)});
 const setBg=async i=>{const im=await toImg(mapSvg(i,'bg'+i),900,1600);ctx.drawImage(im,0,0,900,1600)};
 
@@ -1437,7 +1438,7 @@ function select(){
 }
 function lobby(){
   const s=me(), max=Math.min(5,s.cleared+1); selMap=Math.min(selMap,selLv-1);
-  screen(`<style>.town .art{width:170px!important}.town .btn{font-size:22px;padding:8px 18px;margin:3px}.town .btn.sub{font-size:16px;padding:8px 8px;margin:0}.town p{margin:2px 0;font-size:16px}.town .lv{width:58px;height:54px;font-size:22px}.town .map svg{height:74px}.town .row{gap:14px 13px;margin:5px 0}.town .row~.row{margin-top:12px}.town #play{margin:12px 8px 16px}</style><div class="row"><span class="pill">🥕 ${s.carrots}</span><button class="pill" id="nick">✏️ ${esc(SAVE.nick||cur.name)}</button>${queenN(s)?`<button class="pill" id="studio">📸 👑${queenN(s)}회</button>`:''}</div>
+  screen(`<style>.town .art{width:170px!important}.town .btn{font-size:22px;padding:8px 18px;margin:3px}.town .btn.sub{font-size:16px;padding:8px 8px;margin:0}.town p{margin:2px 0;font-size:16px}.town .lv{width:58px;height:54px;font-size:22px}.town .map svg{height:74px}.town .row{gap:14px 9px;margin:5px 0}.town .row~.row{margin-top:12px}.town #play{margin:6px 8px 10px}.town #home{margin:0}.town .row~.row{margin-top:8px}</style><div class="row"><span class="pill">🥕 ${s.carrots}</span><button class="pill" id="nick">✏️ ${esc(SAVE.nick||cur.name)}</button>${queenN(s)?`<button class="pill" id="studio">📸 👑${queenN(s)}회</button>`:''}</div>
   <div class="art" style="width:230px">${logoKo()}</div><div style="margin:-6px 0 4px">${sized(bunnySvg(cur,s,{force:{cup:1}}),84)}</div>
   <div class="row">${LEVELS.map((l,i)=>`<button class="lv ${selLv===i+1?'on':''}" data-l="${i+1}" ${i+1>max?'disabled':''}>${i+1>max?'🔒':i+1}<small>레벨</small></button>`).join('')}</div>
   <p>맵을 골라요 (${selLv}개 열림)</p>
@@ -1445,12 +1446,12 @@ function lobby(){
   ${readyList(s).length?`<p style="margin:6px 0 0">🎒 이번 판에 쓸 것 ${readyList(s).map(i=>i.icon).join(' ')}</p>`:''}
   <button class="btn" id="play">출발!</button>
   <div class="row"><button class="btn sub" id="shop">🛍️ 마켓</button><button class="btn sub" id="closet">👗 옷장</button><button class="btn sub" id="bake">🧁 베이커리</button><button class="btn sub" id="rank">🏆 랭킹</button></div>
-  <div class="row"><button class="btn sub" id="mail">✉️ 편지${unread()?' '+unread():''}</button><button class="btn sub" id="board">📋 게시판</button><button class="btn sub" id="swap">🐰 토끼 바꾸기</button></div>`);
+  <div class="row"><button class="btn sub" id="mail">✉️ 편지${unread()?' '+unread():''}</button><button class="btn sub" id="board">📋 게시판</button><button class="btn sub" id="swap">🐰 토끼 바꾸기</button><button class="btn sub" id="home" ${s.cleared>=5?'':'disabled'}>${s.cleared>=5?'🏠':'🔒'} 집짓기</button></div>`);
   ui.firstChild.classList.add('town');
   on('#mail',()=>write()); on('#rank',ranking); on('#bake',()=>bakery()); on('#board',board);
   on('[data-l]',el=>{selLv=+el.dataset.l;selMap=selLv-1;lobby()});
   on('[data-m]',el=>{selMap=+el.dataset.m;lobby()});
-  on('#play',start); on('#shop',()=>shop('옷')); on('#swap',select); on('#nick',()=>nickname(lobby)); on('#studio',()=>faceBooth(lobby)); on('#closet',()=>closet());
+  on('#play',start); on('#home',()=>house()); on('#shop',()=>shop('옷')); on('#swap',select); on('#nick',()=>nickname(lobby)); on('#studio',()=>faceBooth(lobby)); on('#closet',()=>closet());
 }
 function shop(tab){
   const s=me(), top=Math.min(5,s.cleared+1);
@@ -1933,13 +1934,303 @@ function ceremony(lv,got,bonus){
   <div class="stage">${throne}${floor}${place(queen,x,40,w)}${crown}${court}</div>
   <div class="pop ribbonTitle" style="font-size:19px">모은 당근 ${got} + 선물 ${bonus} = 🥕 ${got+bonus}</div>
   ${grand?'<div class="row pop"><button class="btn" id="shot">📸 기념사진</button><button class="btn" id="face">🤳 내 얼굴</button></div>':''}
-  <div class="row pop">${lv<5?`<button class="btn" id="next">레벨 ${lv+1} 가기</button>`:'<button class="btn" id="replay">한 번 더 축하!</button>'}<button class="btn sub" id="back">마을로</button></div>`,'clear');
+  <div class="row pop">${lv<5?`<button class="btn" id="next">레벨 ${lv+1} 가기</button>`:'<button class="btn" id="home">🏠 집짓기</button><button class="btn sub" id="replay">또 축하</button>'}<button class="btn sub" id="back">마을로</button></div>`,'clear');
   const bg=ui.firstChild;
   bg.classList.add('court');
   fanfare(grand); partyGrand=grand; party=grand?10:3; burst(225,250,grand?60:40,320);
   const again=()=>ceremony(lv,got,bonus); on('#shot',()=>queenPhoto(again)); on('#face',()=>faceBooth(again));
-  on('#next',()=>{selLv=lv+1;selMap=lv;lobby()}); on('#replay',()=>ceremony(5,got,bonus)); on('#back',lobby);
+  on('#next',()=>{selLv=lv+1;selMap=lv;lobby()}); on('#replay',()=>ceremony(5,got,bonus)); on('#home',()=>house()); on('#back',lobby);
 }
+
+/* ================= 집짓기 벽돌깨기: 고양이 피하기 5레벨을 다 깨면 열려요 ================= */
+const HL='#7a3f86';
+const hP=(d,f,w=3,x='')=>`<path d="${d}" fill="${f}" stroke="${HL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${x}/>`;
+const hL=(d,c=HL,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const hR=(x,y,w,h,f,r=6,s=3)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${HL}" stroke-width="${s}"/>`;
+const hC=(x,y,r,f,s=3)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${HL}" stroke-width="${s}"/>`;
+const hE=(x,y,rx,ry,f,s=3)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${HL}" stroke-width="${s}"/>`;
+const hMany=(a,f)=>a.map((v,i)=>f(v,i)).join('');
+const hFlower=(x,y,c,r=6)=>hMany([0,72,144,216,288],a=>hC(x+Math.cos(a*.01745)*r,y+Math.sin(a*.01745)*r,r*.75,c,1.6))+hC(x,y,r*.6,'#fff3a8',1.6);
+const hFace=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})">${hC(-7,0,2.6,'#4a2450',0)}${hC(7,0,2.6,'#4a2450',0)}${hL('M-4 5 q2 3 4 0 q2 3 4 0','#4a2450',1.8)}<ellipse cx="-12" cy="5" rx="4" ry="2.5" fill="#ff7aa8" opacity=".6"/><ellipse cx="12" cy="5" rx="4" ry="2.5" fill="#ff7aa8" opacity=".6"/></g>`;
+
+/* ---- 칸(자리)마다 그리는 법. v 는 [이름, 색…] ---- */
+const HSLOT={
+ sky:{view:'out',name:'하늘',need:1,box:'0 0 400 190',free:1,v:[['맑은 하늘','#cdeaff','#fdf4ff','cloud'],['노을 하늘','#ffc9dc','#fff0c8','cloud'],['별밤','#8f86d8','#d9b8ff','star'],['무지개 하늘','#d6efff','#fff6fb','rain'],['벚꽃 날리는 날','#ffdcec','#fff6f9','petal']],
+  d:v=>{const [,a,b,k]=v;return `<defs><linearGradient id="sk${k}${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="300" fill="url(#sk${k}${a.slice(1)})"/>`+
+   (k==='cloud'?hMany([[60,50],[320,36],[250,80]],([x,y])=>`<path d="M${x-30} ${y+10} q-6 -22 18 -20 q8 -22 30 -8 q24 -4 20 18 q4 10 -10 10z" fill="#fff" opacity=".95"/>`):
+    k==='star'?hMany([[40,30],[90,80],[150,30],[250,50],[300,100],[360,40],[200,18],[30,120]],([x,y],i)=>spark(x,y,i%2?.9:.6,'#fff8b0'))+`<path d="M330 30 a22 22 0 1 0 24 30 a18 18 0 0 1 -24 -30z" fill="#fff3a0"/>`:
+    k==='rain'?hMany(['#ff9fc8','#ffc48f','#fff08f','#9ff0c0','#9fd4ff','#c9a8ff'],(c,i)=>`<path d="M${30+i*9} 210 A${170-i*9} ${170-i*9} 0 0 1 ${370-i*9} 210" fill="none" stroke="${c}" stroke-width="9"/>`):
+    hMany([[40,40],[100,90],[170,35],[260,70],[340,30],[370,110],[30,140],[300,140]],([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#ff9fc4" transform="rotate(${i*47} ${x} ${y})"/>`))}},
+ wall:{view:'out',name:'벽',need:2,box:'100 130 200 130',free:1,v:[['크림 벽','#fff2d6','plain'],['딸기우유 벽','#ffd3e3','dot'],['민트 줄무늬','#d2f7ea','stripe'],['라벤더 벽돌','#e6d6ff','brick'],['하트 벽','#ffe0f0','heart']],
+  d:v=>{const [,c,k]=v;return hR(115,145,170,105,c,4)+(k==='dot'?hMany([0,1,2,3,4,5,6,7],i=>hC(130+i*20,160+(i%2)*14,3.5,'#fff',0)+hC(130+i*20,230+(i%2)*10,3.5,'#fff',0)):
+    k==='stripe'?hMany([135,157,179,201,223,245,267],x=>hL(`M${x} 149 V247`,'#fff',7)):
+    k==='brick'?hMany([165,185,205,225],(y,r)=>hL(`M117 ${y} H283`,'#fff',2.5)+hMany([135,175,215,255],x=>hL(`M${x+(r%2)*20} ${y} v18`,'#fff',2.5))):
+    k==='heart'?hMany([[132,160],[132,235],[200,155],[268,160],[268,235],[170,238],[232,238]],([x,y])=>heart(x,y,.7,'#ff8fbc')):'')}},
+ roof:{view:'out',name:'지붕',need:3,box:'90 55 220 105',free:1,v:[['딸기 지붕','#ff8fb0','seed'],['하늘 지붕','#8fcdff','scale'],['초코 지붕','#b98068','drip'],['무지개 지붕','#ff9fc8','rain'],['금빛 궁전 지붕','#ffd65a','gold']],
+  d:v=>{const [,c,k]=v,R='M98 150 L200 72 L302 150 Q200 138 98 150Z';return hP(R,c)+(k==='seed'?hMany([[170,120],[200,98],[232,122],[200,132],[145,135],[258,136]],([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="3" ry="5" fill="#fff3b0"/>`):
+    k==='scale'?hMany([[200,100],[178,118],[222,118],[156,134],[200,134],[244,134]],([x,y])=>hL(`M${x-14} ${y} q14 14 28 0`,'#fff',3)):
+    k==='drip'?hP('M135 122 L200 72 L265 122 q-8 16 -18 0 q-10 22 -22 0 q-10 14 -20 0 q-12 24 -24 0 q-10 14 -20 0 q-12 16 -26 0Z','#fff6ee'):
+    k==='rain'?hMany(['#ffc48f','#fff08f','#9ff0c0','#9fd4ff','#c9a8ff'],(col,i)=>hL(`M${116+i*17} ${144-i*2} L200 ${84+i*13} L${284-i*17} ${144-i*2}`,col,9)):
+    hC(200,66,10,'#fff3a0')+hP('M186 112 l-4 -22 10 10 8 -14 8 14 10 -10 -4 22Z','#fff3a0',2.4)+spark(160,120,1,'#fff')+spark(246,128,.8,'#fff'))}},
+ window:{view:'out',name:'창문',need:4,box:'118 152 58 58',free:1,v:[['네모 창문','#fff','sq'],['동그란 창문','#ff9fc8','round'],['하트 창문','#ff6fa8','heart'],['별 창문','#ffd65a','star'],['꽃 창틀 창문','#9ad87a','flower']],
+  d:v=>{const [,c,k]=v,one=(x,y)=>k==='sq'?hR(x-20,y-20,40,40,'#bfeaff',5)+hL(`M${x} ${y-20}v40 M${x-20} ${y}h40`,'#fff',4):
+    k==='round'?hC(x,y,21,c)+hC(x,y,14,'#bfeaff',2)+hL(`M${x} ${y-14}v28 M${x-14} ${y}h28`,'#fff',3):
+    k==='heart'?`<g transform="translate(${x} ${y+4}) scale(2.2)">${hP('M0 9 C-16 -2 -9 -14 0 -5 C9 -14 16 -2 0 9Z','#bfeaff',1.6)}</g>`+heart(x,y+2,.7,c):
+    k==='star'?hP(`M${x} ${y-24} l7 15 17 2 -12 11 3 17 -15 -8 -15 8 3 -17 -12 -11 17 -2z`,c)+hC(x,y,8,'#bfeaff',2):
+    hR(x-19,y-20,38,36,'#bfeaff',14)+hR(x-22,y+14,44,9,c,4,2)+hFlower(x-13,y+14,'#ff9fc8',4)+hFlower(x,y+12,'#fff',4)+hFlower(x+13,y+14,'#c9a8ff',4);
+    return one(147,181)+one(253,181)}},
+ door:{view:'out',name:'문',need:5,box:'170 185 60 70',free:1,v:[['나무 문','#d8a070','wood'],['핑크 아치문','#ff9fc4','heart'],['민트 문','#8fe0c4','heart'],['별빛 문','#b59cf0','star'],['황금 문','#ffd65a','gem']],
+  d:v=>{const [,c,k]=v;return hP('M180 250 V212 Q180 192 200 192 Q220 192 220 212 V250Z',c)+(k==='wood'?hL('M190 200 V248 M210 200 V248','#b87c50',3):k==='heart'?heart(200,215,1,'#fff'):k==='star'?spark(200,214,1.4,'#fff6a0'):hC(200,212,7,'#8fe4ff',2)+spark(188,236,.7,'#fff'))+hC(212,228,3.5,'#fff3a0',2)}},
+ garden:{view:'out',name:'나무',need:1,box:'10 120 100 140',v:[['사과나무','#9fe08a','#ff6f8f'],['벚꽃나무','#ffc4dc','#fff'],['솜사탕 나무','#d5c2ff','#8fd4ff'],['귤나무','#8fe0a8','#ffc04a'],['보석 나무','#a8f0e8','#ff8fe0']],
+  d:v=>{const [,c,f]=v;return hR(52,190,16,62,'#c99068',5)+hC(40,180,26,c)+hC(80,178,27,c)+hC(60,152,32,c)+`<path d="M42 168 q18 14 40 0" fill="${c}"/>`+hMany([[44,160],[76,154],[62,184],[88,182],[34,188],[60,136]],([x,y])=>hC(x,y,5.5,f,1.6))}},
+ flower:{view:'out',name:'꽃밭',need:9,box:'290 225 100 60',v:[['튤립밭','#ff7aa8'],['데이지밭','#fff'],['라벤더밭','#b594f5'],['해바라기밭','#ffd23f'],['무지개 꽃밭','rain']],
+  d:v=>{const [n,c]=v,cs=['#ff8fc4','#ffc48f','#fff08f','#9ff0c0','#9fd4ff'];return hMany([0,1,2,3,4],i=>{const x=302+i*19,y=256+(i%2)*8,col=c==='rain'?cs[i]:c;return hL(`M${x} ${y+18} V${y}`,'#4fae6a',3.5)+(n==='튤립밭'?hP(`M${x-8} ${y-10} l4 5 4 -8 4 8 4 -5 q2 16 -8 16 q-10 0 -8 -16Z`,col,2):hFlower(x,y-2,col,n==='해바라기밭'?8:6.5))})}},
+ fence:{view:'out',name:'울타리',need:8,box:'0 222 120 60',v:[['하얀 울타리','#fff'],['핑크 울타리','#ffc4dc'],['민트 울타리','#c2f2e0'],['사탕 울타리','#ff9fc8','candy'],['하트 울타리','#e2ccff','heart']],
+  d:v=>{const [,c,k]=v,post=x=>(k==='candy'?hR(x,240,10,34,'#fff',5)+hL(`M${x+1} 250l8 -6 M${x+1} 262l8 -6`,c,4)+hC(x+5,238,7,c,2):hP(`M${x} 274 V244 L${x+6} 234 L${x+12} 244 V274Z`,c,2.4))+(k==='heart'?heart(x+6,256,.6,'#ff6fa8'):'');return hMany([0,1],s=>hL(`M${s?290:8} 252 h102`,HL,7)+hL(`M${s?290:8} 252 h102`,c,3))+hMany([8,30,52,74,96,290,312,334,356,378],post)}},
+ pet:{view:'out',name:'마당 친구',need:1,box:'290 180 80 75',v:[['강아지 친구','#ffe2b8','dog'],['병아리 친구','#fff08f','chick'],['곰돌이 친구','#d8a880','bear'],['아기 고양이(착해요)','#fff','cat'],['아기 유니콘','#ffe6f6','uni']],
+  d:v=>{const [,c,k]=v,x=332,y=222;return (k==='dog'?hE(x-20,y-10,9,17,'#c98a5a')+hE(x+20,y-10,9,17,'#c98a5a'):k==='bear'?hC(x-16,y-20,9,c)+hC(x+16,y-20,9,c):k==='cat'?hP(`M${x-22} ${y-8} L${x-18} ${y-32} L${x-4} ${y-20}Z M${x+22} ${y-8} L${x+18} ${y-32} L${x+4} ${y-20}Z`,c):k==='uni'?hP(`M${x-4} ${y-20} L${x} ${y-42} L${x+4} ${y-20}Z`,'#ffd65a',2)+hC(x-19,y-8,8,'#c9a8ff',2)+hC(x+19,y-8,8,'#8fd4ff',2):hL(`M${x} ${y-22} q-6 -12 4 -12`,HL,3))+hE(x,y+20,18,14,c)+hC(x,y,23,c)+hFace(x,y+2,1.1)+(k==='chick'?hP(`M${x-4} ${y+6} h8 l-4 6z`,'#ff9a3c',1.6):'')}},
+ paper:{view:'in',name:'벽지',need:2,box:'0 0 180 120',free:1,v:[['크림 벽지','#fff4dc','plain'],['핑크 도트','#ffdbe9','dot'],['하늘 구름','#d6eeff','cloud'],['민트 줄무늬','#dbf8ec','stripe'],['별밤 벽지','#b9aef0','star']],
+  d:v=>{const [,c,k]=v;return `<rect width="400" height="205" fill="${c}"/>`+(k==='dot'?hMany(Array.from({length:40},(_,i)=>i),i=>hC(20+(i%10)*40+(Math.floor(i/10)%2)*20,22+Math.floor(i/10)*48,6,'#fff',0)):
+    k==='cloud'?hMany([[40,40],[150,90],[270,35],[360,110],[60,160],[260,150]],([x,y])=>`<path d="M${x-24} ${y+8} q-4 -18 14 -16 q6 -18 24 -6 q20 -4 16 14 q2 8 -8 8z" fill="#fff"/>`):
+    k==='stripe'?hMany([20,60,100,140,180,220,260,300,340,380],x=>`<rect x="${x-8}" width="16" height="205" fill="#fff" opacity=".7"/>`):
+    k==='star'?hMany(Array.from({length:24},(_,i)=>i),i=>spark(24+(i%8)*50+(i%3)*8,28+Math.floor(i/8)*66+(i%2)*14,.8,'#fff6a8')):'')}},
+ floor:{view:'in',name:'바닥',need:2,box:'0 200 160 100',free:1,v:[['나무 마루','#e8c19a','wood'],['핑크 마루','#f8c4d4','wood'],['체크 타일','#d9c8ff','check'],['구름 카펫','#d9efff','soft'],['무지개 타일','#ffd6e6','rain']],
+  d:v=>{const [,c,k]=v;return `<rect y="200" width="400" height="100" fill="${c}"/>`+(k==='wood'?hMany([222,246,272],(y,i)=>hL(`M0 ${y}H400`,'#fff',2)+hMany([60,170,280,370],x=>hL(`M${x-i*30} ${y}v-22`,'#fff',2))):
+    k==='check'?hMany(Array.from({length:30},(_,i)=>i).filter(i=>(i%10+Math.floor(i/10))%2),i=>`<rect x="${(i%10)*40}" y="${200+Math.floor(i/10)*34}" width="40" height="34" fill="#fff"/>`):
+    k==='rain'?hMany(['#ffc48f','#fff08f','#9ff0c0','#9fd4ff','#c9a8ff'],(col,i)=>`<rect x="${i*80+40}" y="200" width="40" height="100" fill="${col}" opacity=".75"/>`):
+    hMany([30,100,190,280,360],(x,i)=>`<ellipse cx="${x}" cy="${230+(i%2)*40}" rx="30" ry="9" fill="#fff" opacity=".85"/>`))+hL('M0 200H400',HL,3)}},
+ frame:{view:'in',name:'액자',need:3,box:'160 28 80 80',v:[['당근 액자','#ffd65a','carrot'],['하트 액자','#ff9fc4','heart'],['무지개 액자','#9fd4ff','rain'],['꽃 액자','#9ad87a','flower'],['가족사진 액자','#c9a8ff','bunny']],
+  d:v=>{const [,c,k]=v;return hL('M180 36 L200 24 L220 36','#c78ad0',2)+hR(166,36,68,66,c,10)+hR(174,44,52,50,'#fff',6,2)+(k==='carrot'?hP('M188 62 q12 -10 24 0 q-6 20 -12 28 q-6 -8 -12 -28Z','#ff9a3c',2)+hL('M200 60 q-8 -12 -2 -12 M200 60 q8 -12 10 -6','#4fae6a',3.5):k==='heart'?heart(200,70,2,'#ff6fa8'):k==='rain'?hMany(['#ff8fc4','#fff08f','#9ff0c0','#c9a8ff'],(col,i)=>hL(`M${178+i*5} 84 a${22-i*5} ${22-i*5} 0 0 1 ${44-i*10} 0`,col,5)):k==='flower'?hFlower(200,68,'#ff9fc8',11):hE(190,56,4,11,'#ffd6e6',2)+hE(210,56,4,11,'#ffd6e6',2)+hC(200,74,15,'#ffd6e6',2)+hFace(200,73,.75))}},
+ bed:{view:'in',name:'침대',need:3,box:'8 130 150 120',v:[['핑크 침대','#ff9fc4','plain'],['구름 침대','#bfe4ff','cloud'],['딸기 침대','#ff7f9c','berry'],['별 침대','#b59cf0','star'],['공주 캐노피 침대','#ffc4dc','canopy']],
+  d:v=>{const [,c,k]=v;return (k==='canopy'?hL('M20 236 V100 M140 236 V100',HL,6)+hP('M12 112 Q80 60 148 112 Q120 104 108 120 Q80 100 52 120 Q40 104 12 112Z','#e2ccff')+heart(80,82,1,'#ff6fa8'):'')+hR(18,150,18,90,c,9)+hR(30,196,118,36,'#fff',10)+hP('M66 196 H146 Q150 196 150 206 V228 H66Z',c)+hE(48,192,20,12,'#fff6fb')+hL('M26 232 v12 M140 232 v12',HL,6)+(k==='cloud'?hMany([84,108,132],x=>hC(x,212,7,'#fff',0)):k==='berry'?hMany([[84,208],[106,218],[128,208]],([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.5" ry="4" fill="#fff3b0"/>`):k==='star'?spark(92,212,1.2,'#fff6a0')+spark(126,214,.9,'#fff6a0'):heart(108,214,1,'#fff'))}},
+ sofa:{view:'in',name:'소파',need:3,box:'245 148 145 100',v:[['복숭아 소파','#ffc0a8'],['민트 소파','#9fe8d0'],['라일락 소파','#cdb2ff'],['소다 소파','#a8d8ff'],['하트 소파','#ff9fc4','heart']],
+  d:v=>{const [,c,k]=v;return (k==='heart'?`<g transform="translate(318 190) scale(5.4)">${hP('M0 9 C-16 -2 -9 -14 0 -5 C9 -14 16 -2 0 9Z',c,.7)}</g>`:hR(262,164,112,52,c,20))+hR(252,192,26,44,c,12)+hR(358,192,26,44,c,12)+hR(270,200,96,32,tint(c,.35),10)+hL('M266 236 v8 M370 236 v8',HL,6)+hC(296,192,12,'#fff6b8',2)+hFace(296,191,.6)}},
+ rug:{view:'in',name:'러그',need:3,box:'120 236 160 60',v:[['동그란 러그','#ffc4dc','round'],['하트 러그','#ff9fc4','heart'],['별 러그','#ffe27a','star'],['당근 러그','#ffb060','carrot'],['무지개 러그','#fff','rain']],
+  d:v=>{const [,c,k]=v;return k==='heart'?`<g transform="translate(200 270) scale(6 2.6)">${hP('M0 9 C-16 -2 -9 -14 0 -5 C9 -14 16 -2 0 9Z',c,.6)}</g>`:k==='star'?hP('M200 242 l18 18 50 2 -34 14 10 20 -44 -10 -44 10 10 -20 -34 -14 50 -2z',c):k==='carrot'?hP('M135 268 Q190 236 250 262 Q200 296 135 268Z',c)+hP('M248 262 q30 -20 26 -2 q18 4 -20 8Z','#8fe08a',2):hE(200,267,70,24,c)+(k==='rain'?hMany(['#ff8fc4','#ffc48f','#fff08f','#9ff0c0','#9fd4ff'],(col,i)=>`<ellipse cx="200" cy="267" rx="${62-i*12}" ry="${20-i*4}" fill="${col}"/>`):hE(200,267,46,15,'#fff',2))}},
+ table:{view:'in',name:'테이블',need:4,box:'162 160 80 90',v:[['케이크 테이블','#ffd6a8','cake'],['티타임 테이블','#c2f2e0','tea'],['책상','#d8b088','book'],['꽃병 테이블','#ffd3e3','vase'],['아이스크림 테이블','#cde7ff','ice']],
+  d:v=>{const [,c,k]=v;return hE(202,208,36,9,c)+hL('M202 216 v24 M188 242 h28',HL,7)+(k==='cake'?hR(184,184,36,20,'#fff6ee',5,2)+hL('M186 192 h32','#ff8fb0',5)+hC(202,179,6,'#ff5f7f',2):k==='tea'?hR(188,188,20,16,'#fff',7,2)+hL('M208 192 q10 0 0 9',HL,2.5)+hL('M196 182 q-4 -6 2 -10','#c78ad0',2.5):k==='book'?hR(180,192,32,9,'#ff9fc4',2,2)+hR(184,183,30,9,'#9fd4ff',2,2)+hR(182,174,28,9,'#fff08f',2,2):k==='vase'?hL('M202 186 v-14 M202 186 l-10 -10 M202 186 l10 -10','#4fae6a',3)+hFlower(202,170,'#ff9fc8')+hFlower(190,176,'#fff08f',5)+hFlower(214,176,'#c9a8ff',5)+hP('M192 186 h20 l-4 20 h-12z','#bfeaff',2):hP('M192 188 l10 20 10 -20z','#e8b878',2)+hC(196,182,9,'#ff9fc4',2)+hC(209,182,9,'#9ff0c8',2)+hC(202,172,9,'#fff3b0',2))}},
+ lamp:{view:'in',name:'조명',need:3,box:'282 4 80 100',v:[['동그란 전등','#fff3a0','ball'],['꽃 전등','#ffb8d8','flower'],['별 모빌','#ffe27a','star'],['달님 전등','#fff08f','moon'],['샹들리에','#ffd65a','chand']],
+  d:v=>{const [,c,k]=v;return hL('M322 0 V44',HL,3)+`<circle cx="322" cy="62" r="34" fill="#fff6b0" opacity=".45"/>`+(k==='ball'?hC(322,62,18,c)+hFace(322,62,.8):k==='flower'?hFlower(322,62,c,15):k==='star'?hP('M322 40 l7 15 17 2 -12 11 3 17 -15 -8 -15 8 3 -17 -12 -11 17 -2z',c)+hL('M300 44 V70 M344 44 V76','#c78ad0',2)+spark(300,76,1,c)+spark(344,82,1,c):k==='moon'?hP('M318 42 a24 24 0 1 0 24 34 a19 19 0 0 1 -24 -34Z',c):hL('M292 58 Q322 88 352 58',c,6)+hL('M322 44 V72',c,6)+hMany([292,307,322,337,352],(x,i)=>hC(x,i%2?68:i===2?80:58,6,'#fff',2)+spark(x,i%2?58:i===2?70:48,.7,'#fff38f')))}},
+ toy:{view:'in',name:'소품',need:4,box:'130 120 70 80',v:[['곰인형','#e0b088','bear'],['커다란 화분','#8fe08a','plant'],['피아노','#c9a8ff','piano'],['선물 상자 더미','#ff9fc4','gift'],['어항','#9fe4ff','fish']],
+  d:v=>{const [,c,k]=v;return k==='bear'?hC(152,152,9,c)+hC(178,152,9,c)+hE(165,188,17,15,c)+hC(165,164,18,c)+hFace(165,165,.85)+heart(165,187,.7,'#ff6fa8'):k==='plant'?hE(152,160,10,20,c)+hE(178,158,10,22,c)+hE(165,146,11,24,c)+hP('M148 174 h34 l-5 28 h-24z','#ffb8a0'):k==='piano'?hR(138,150,56,44,c,8)+hR(140,176,52,12,'#fff',2,2)+hL('M148 176v12 M156 176v12 M164 176v12 M172 176v12 M180 176v12',HL,2)+hL('M144 194v8 M188 194v8',HL,5)+spark(166,162,.9,'#fff'):k==='gift'?hR(142,172,44,28,c,4)+hR(150,150,30,22,'#9fd4ff',4)+hL('M164 172v28 M165 150v22','#fff',5)+hC(160,147,5,'#fff08f',2)+hC(170,147,5,'#fff08f',2):hC(165,172,27,c)+hE(160,172,10,6,'#ffb060',2)+hP('M170 172 l10 -7 v14z','#ffb060',2)+hC(157,171,1.5,'#4a2450',0)+hE(165,147,16,4,'#fff',2)}},
+};
+const HPRICE=[0,120,260,450,800];
+const hPrice=(slot,i)=>HSLOT[slot].free?HPRICE[i]:[90,160,260,420,750][i];
+const HPARTS=['터 닦기','벽 올리기','지붕 얹기','창문 달기','문 달기','굴뚝 세우기','현관 계단','울타리 치기','꽃밭 만들기','완성 장식'];
+
+/* 저장: 새 칸(house)만 더해요. 다른 기록은 건드리지 않아요 */
+const houseOf=s=>s.house||(s.house={stage:0,owned:[],on:{}});
+const hSel=(h,slot)=>h.on[slot]!==undefined?h.on[slot]:(HSLOT[slot].free?0:-1);
+const hDraw=(h,slot,i=hSel(h,slot))=>i<0?'':HSLOT[slot].d(HSLOT[slot].v[i]);
+
+function houseScene(view,h,w=390){
+  const st=h.stage;
+  let g='';
+  if(view==='out'){
+    g=hDraw(h,'sky')+hP('M-4 250 Q100 232 200 246 Q300 260 404 240 V304 H-4Z','#c4f0b0');
+    if(!st)g+=hR(130,232,140,18,'#e8c8a0',4)+hL('M140 232 V205 M140 205 h26 v14 h-26','#b87c50',5)+hC(250,226,12,'#ffb0c8');
+    else{
+      g+=hR(108,248,184,14,'#d9c0b0',4);
+      if(st>=6)g+=hR(236,82,26,52,'#c98a80',4)+hR(232,76,34,10,'#fff',3)+hC(252,58,9,'#fff',2)+hC(264,40,12,'#fff',2);
+      if(st>=2)g+=hDraw(h,'wall');else g+=hL('M120 248 V150 M200 248 V150 M280 248 V150 M115 150 H285','#c99068',8);
+      if(st>=3)g+=hDraw(h,'roof');
+      if(st>=4)g+=hDraw(h,'window');
+      if(st>=5)g+=hDraw(h,'door');
+      if(st>=7)g+=hR(172,250,56,10,'#fff',3,2)+hR(164,260,72,10,'#fff',3,2)+hR(156,270,88,10,'#fff',3,2);
+    }
+    if(st>=8)g+=hDraw(h,'fence');
+    g+=hDraw(h,'garden')+hDraw(h,'pet');
+    if(st>=9)g+=hDraw(h,'flower');
+    if(st>=10)g+=hL('M98 150 Q150 172 200 154 Q250 172 302 150','#c78ad0',2)+hMany([[118,158],[146,166],[176,163],[224,164],[254,166],[282,158]],([x,y],i)=>hC(x,y,5,['#ff8fc4','#fff08f','#9ff0c0','#9fd4ff'][i%4],1.6))+spark(90,90,1.6,'#fff')+spark(318,108,1.3,'#fff')+heart(200,48,1.5,'#ff6fa8');
+  }else{
+    g=hDraw(h,'paper')+hDraw(h,'floor')+['frame','lamp','bed','toy','rug','sofa','table'].map(k=>hDraw(h,k)).join('');
+  }
+  return `<svg width="${w}" height="${Math.round(w*.75)}" viewBox="0 0 400 300" style="border-radius:24px;border:5px solid #fff;box-shadow:0 6px 18px #7a3f8633;background:#fff;flex:none">${g}</svg>`;
+}
+
+/* ---- 내 집: 꾸미기 ---- */
+function house(view='out',slot){
+  const s=me(), h=houseOf(s);
+  const slots=Object.keys(HSLOT).filter(k=>HSLOT[k].view===view);
+  if(!slot||!slots.includes(slot))slot=slots[0];
+  const S=HSLOT[slot], closed=h.stage<S.need, done=h.stage>=10;
+  screen(`<div class="row"><h2 style="margin:0">🏠 우리 집</h2><span class="pill">🥕 ${s.carrots}</span></div>
+  <div style="margin:6px 0">${houseScene(view,h,360)}</div>
+  <p style="margin:2px 0">${done?'집 완성! 벽돌깨기로 당근을 더 모아요':`다음 공사: <b>${HPARTS[h.stage]}</b> (${h.stage}/10)`}</p>
+  <button class="btn" id="build">🔨 벽돌깨기 시작</button>
+  <div class="row tabs" style="margin:4px 0"><button class="${view==='out'?'on':''}" data-v="out">집 바깥</button><button class="${view==='in'?'on':''}" data-v="in">방 안</button></div>
+  <div class="row tabs" style="margin:4px 0">${slots.map(k=>`<button class="${k===slot?'on':''}" data-s="${k}">${HSLOT[k].name}</button>`).join('')}</div>
+  ${closed?`<p>🔒 공사 ${S.need}단계를 마치면 열려요</p>`:`<div class="grid">${S.v.map((v,i)=>{const own=(S.free&&i===0)||h.owned.includes(slot+':'+i), on_=hSel(h,slot)===i, price=hPrice(slot,i);
+    return `<div class="card ${on_?'on':''}"><svg width="120" height="90" viewBox="${S.box}">${S.d(v)}</svg><br>${v[0]}<br><button class="btn sub" data-i="${i}" ${!own&&s.carrots<price?'disabled':''}>${own?(on_?(S.free?'사용 중 ✓':'치우기'):'놓기'):`🥕 ${price}`}</button></div>`}).join('')}</div>`}
+  <button class="btn sub" id="back">마을로</button>`);
+  const again=()=>{const sc=ui.firstChild.scrollTop,keep=bits;house(view,slot);ui.firstChild.scrollTop=sc;bits=keep};
+  on('[data-v]',el=>house(el.dataset.v));
+  on('[data-s]',el=>{const sc=ui.firstChild.scrollTop;house(view,el.dataset.s);ui.firstChild.scrollTop=sc});
+  on('[data-i]',el=>{const i=+el.dataset.i, id=slot+':'+i;
+    if(!((S.free&&i===0)||h.owned.includes(id))){const price=hPrice(slot,i);if(s.carrots<price){sfx.nope();return}s.carrots-=price;h.owned.push(id);h.on[slot]=i;sfx.buy();burst(225,230,40)}
+    else h.on[slot]=hSel(h,slot)===i&&!S.free?-1:i;
+    persist();again()});
+  on('#build',()=>brickStart()); on('#back',lobby);
+}
+
+/* ---- 벽돌깨기 ---- */
+let brick=null;
+const BW=58, BH=30, BX=22, BY=150, PY=690, BR=11;
+/* . 빈칸  1 사탕벽돌  2 나무벽돌(두 번)  g 선물  r 무지개(주변까지) */
+const BMAPS=[
+ ['.......','1111111','111g111','1111111'],
+ ['1.....1','11...11','111g111','2222222','1111111'],
+ ['...r...','..111..','.11g11.','1111111','22...22'],
+ ['11.g.11','11.1.11','2222222','11.1.11','11.g.11'],
+ ['.11.11.','1111111','11g1g11','.11r11.','..111..','...1...'],
+ ['22.2.22','1111111','1g1r1g1','1111111','2.2.2.2'],
+ ['1212121','2121212','12g1g21','2121212','...r...'],
+ ['...2...','..212..','.21g12.','21r1r12','2111112','22g.g22'],
+ ['r11111r','1222221','12ggg21','1222221','1111111','.1.1.1.'],
+ ['..2g2..','.21112.','211r112','2g111g2','2111112','.22222.','..222..'],
+];
+const BCOL=['#ff9fc4','#ffc48f','#ffe27a','#a8eaa0','#9fd8ff','#c9b0ff','#ff9fe0'];
+const BDROP={wide:['↔','넓은 판!'],multi:['●●','공이 셋!'],heart:['❤','하트 +1'],slow:['🐢','천천히!'],power:['★','뚫는 공!']};
+let bImg=null;
+async function brickArt(){
+  const bg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 800"><defs><linearGradient id="bbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe8ff"/><stop offset=".6" stop-color="#f6e4ff"/><stop offset="1" stop-color="#ffe4ef"/></linearGradient></defs><rect width="450" height="800" fill="url(#bbg)"/>`+
+   hMany([[60,110],[380,90],[90,480],[370,520],[230,420]],([x,y])=>`<path d="M${x-34} ${y+10} q-6 -24 20 -22 q10 -24 32 -8 q28 -4 22 20 q4 10 -10 10z" fill="#fff" opacity=".7"/>`)+
+   `<path d="M0 742 Q225 716 450 742 V800 H0Z" fill="#c4f0b0"/>`+hMany([[30,765],[90,780],[370,772],[425,760]],([x,y])=>hFlower(x,y,'#ff9fc8',6))+`</svg>`;
+  const b=bunnySvg(cur,me(),{force:{cup:0}});
+  const [back,bunny_,kitty]=await Promise.all([toImg(bg,900,1600),toImg(b,200,286),toImg(cat(),200,220)]);
+  return {back,bunny:bunny_,cat:kitty};
+}
+async function brickStart(stage){
+  audio(); const s=me(), h=houseOf(s);
+  if(!bImg||bImg.who!==cur.id){try{bImg=await brickArt();bImg.who=cur.id}catch(e){console.error(e);return}}
+  const lv=stage===undefined?h.stage:stage;
+  ui.innerHTML=`<button class="hudbtn" id="pause">⏸</button>`; app.classList.add('playing'); run=null; bits=[]; party=0;
+  const map=BMAPS[lv%BMAPS.length], bricks=[];
+  map.forEach((row,r)=>[...row].forEach((ch,c)=>{if(ch!=='.')bricks.push({x:BX+c*BW+1,y:BY+r*(BH+4),w:BW-4,h:BH,t:ch,hp:ch==='2'?2:1,col:BCOL[(r+c)%BCOL.length]})}));
+  brick={lv,bricks,balls:[],drops:[],texts:[],px:225,tx:225,got:0,hp:3,wide:0,slow:0,power:0,wait:1.2,paused:false,over:false,t:0,
+    speed:Math.min(520,330+lv*16),
+    cats:lv<2?[]:[{x:60,y:470,v:70+lv*5}].concat(lv>=6?[{x:380,y:545,v:-(60+lv*4)}]:[])};
+  brickServe();
+  bsay(225,400,lv<10?`${lv+1}단계 · ${HPARTS[lv]}`:`${lv+1}단계`,'#d93a92',2.2);
+  bsay(225,445,'손가락으로 판을 옮겨요','#7a2cc6',2.8);
+  document.getElementById('pause').onclick=brickPause;
+}
+function brickServe(){const b=brick;b.balls=[{x:b.px,y:PY-BR-2,vx:0,vy:0,stuck:true}];b.wait=1.2}
+function brickLaunch(){const b=brick;if(!b)return;for(const o of b.balls)if(o.stuck){o.stuck=false;const a=rand(-.5,.5);o.vx=Math.sin(a)*b.speed;o.vy=-Math.cos(a)*b.speed;sfx.pick()}}
+function bsay(x,y,text,color='#d93a92',life=1){brick.texts.push({x,y,text,color,life})}
+function brickPause(){
+  const b=brick;if(!b||b.over||b.paused)return; b.paused=true; sfx.pause();
+  const d=document.createElement('div');d.className='screen';d.style.background='#250b61b0';d.style.justifyContent='center';
+  d.innerHTML='<div class="card" style="padding:24px;font-size:18px"><h2>잠깐 쉬어요</h2><button class="btn" id="resume">계속하기</button><br><button class="btn sub" id="quit">그만하기</button></div>';
+  ui.appendChild(d); balloons(d);
+  d.querySelector('#resume').onclick=()=>{d.remove();b.paused=false};
+  d.querySelector('#quit').onclick=()=>{bank(b.got);house()};
+}
+function bank(n){const s=me();s.carrots+=n;s.total=(s.total||0)+n;persist()}
+function hitBrick(k,chain){
+  const b=brick; if(k.hp<=0)return; k.hp--;
+  if(k.hp>0){sfx.tap();return}
+  b.got++; sfx.carrot(); burst(k.x+k.w/2,k.y+k.h/2,8,120);
+  if(k.t==='g'||(!chain&&Math.random()<.07))b.drops.push({x:k.x+k.w/2,y:k.y,k:pick(Object.keys(BDROP))});
+  if(k.t==='r'){sfx.big();bsay(k.x+k.w/2,k.y,'무지개 펑!');for(const o of b.bricks)if(o!==k&&o.hp>0&&Math.abs(o.x-k.x)<BW*1.2&&Math.abs(o.y-k.y)<BH*1.6){o.hp=1;hitBrick(o,true)}}
+}
+function brickStep(dt){
+  const b=brick; b.t+=dt; b.wide-=dt; b.slow-=dt; b.power-=dt;
+  const dir=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0); if(dir)b.tx=b.px+dir*60;
+  const pw=b.wide>0?170:112; b.tx=clamp(b.tx,pw/2+6,444-pw/2); b.px+=clamp(b.tx-b.px,-900*dt,900*dt); b.px=clamp(b.px,pw/2+6,444-pw/2);
+  if(keys[' '])brickLaunch();
+  if(b.balls.some(o=>o.stuck)){b.wait-=dt;if(b.wait<=0)brickLaunch()}
+  for(const c of b.cats){c.x+=c.v*dt;c.hit=(c.hit||0)-dt;if(c.x<40||c.x>410){c.v*=-1;c.x=clamp(c.x,40,410)}}
+  const k=b.slow>0?.7:1;
+  for(const o of b.balls){
+    if(o.stuck){o.x=b.px;o.y=PY-BR-2;continue}
+    const n=Math.max(1,Math.ceil(Math.hypot(o.vx,o.vy)*k*dt/5));
+    for(let i=0;i<n;i++){
+      o.x+=o.vx*k*dt/n;o.y+=o.vy*k*dt/n;
+      if(o.x<BR+4){o.x=BR+4;o.vx=Math.abs(o.vx)} if(o.x>446-BR){o.x=446-BR;o.vx=-Math.abs(o.vx)}
+      if(o.y<72+BR){o.y=72+BR;o.vy=Math.abs(o.vy)}
+      if(o.vy>0&&o.y>PY-BR&&o.y<PY+18&&Math.abs(o.x-b.px)<pw/2+BR){const a=clamp((o.x-b.px)/(pw/2),-1,1)*1.05;o.vx=Math.sin(a)*b.speed;o.vy=-Math.cos(a)*b.speed;o.y=PY-BR;sfx.tap()}
+      for(const q of b.bricks){
+        if(q.hp<=0)continue;
+        const cx=clamp(o.x,q.x,q.x+q.w),cy=clamp(o.y,q.y,q.y+q.h); if(Math.hypot(o.x-cx,o.y-cy)>BR)continue;
+        if(!(b.power>0)){const ox=(q.w/2+BR)-Math.abs(o.x-(q.x+q.w/2)),oy=(q.h/2+BR)-Math.abs(o.y-(q.y+q.h/2));
+          if(ox<oy)o.vx=(o.x<q.x+q.w/2?-1:1)*Math.abs(o.vx);else o.vy=(o.y<q.y+q.h/2?-1:1)*Math.abs(o.vy)}
+        hitBrick(q); if(!(b.power>0))break;
+      }
+      for(const c of b.cats){if(c.hit>0||Math.hypot(o.x-c.x,o.y-c.y)>34+BR)continue;c.hit=.6;const a=Math.atan2(o.y-c.y,o.x-c.x)+rand(-.4,.4);o.vx=Math.cos(a)*b.speed;o.vy=Math.sin(a)*b.speed;bsay(c.x,c.y-50,'냥! 튕겼다옹','#7a2cc6');sfx.meow()}
+    }
+    /* 옆으로만 오가지 않게 */
+    if(Math.abs(o.vy)<b.speed*.25){o.vy=(o.vy<0?-1:1)*b.speed*.3;o.vx=Math.sign(o.vx||1)*Math.sqrt(b.speed*b.speed-o.vy*o.vy)}
+  }
+  b.drops=b.drops.filter(d=>{d.y+=170*dt;
+    if(d.y>PY-30&&d.y<PY+34&&Math.abs(d.x-b.px)<pw/2+16){
+      bsay(b.px,PY-70,BDROP[d.k][1]); sfx.heart();
+      if(d.k==='wide')b.wide=10;
+      if(d.k==='slow')b.slow=8;
+      if(d.k==='power')b.power=6;
+      if(d.k==='heart'){if(b.hp<5)b.hp++;else b.got+=3}
+      if(d.k==='multi'){const o=b.balls[0];if(o&&!o.stuck)for(const a of [-.6,.6])if(b.balls.length<7)b.balls.push({x:o.x,y:o.y,vx:Math.sin(a)*b.speed,vy:-Math.cos(a)*b.speed})}
+      return false}
+    return d.y<800});
+  b.balls=b.balls.filter(o=>o.y<790);
+  b.texts=b.texts.filter(t=>(t.life-=dt)>0);
+  b.bricks=b.bricks.filter(q=>q.hp>0);
+  if(!b.bricks.length){b.over=true;brickWin();return}
+  if(!b.balls.length){b.hp--;sfx.hit();if(b.hp<=0){b.over=true;brickFail();return}bsay(225,560,'아앗! 다시 한 번!');brickServe()}
+}
+function bround(x,y,w,h,r){ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h)}
+function brickDraw(){
+  const b=brick; if(!b||b.over)return;
+  ctx.setTransform(2,0,0,2,0,0);ctx.drawImage(bImg.back,0,0,450,800);ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
+  for(const q of b.bricks){
+    const wood=q.t==='2', col=wood?(q.hp>1?'#d8a070':'#eec9a0'):q.t==='g'?'#ff7fb0':q.col;
+    ctx.fillStyle=col;bround(q.x,q.y,q.w,q.h,9);ctx.fill();
+    if(q.t==='r'){const gr=ctx.createLinearGradient(q.x,0,q.x+q.w,0);['#ff8fc4','#ffe27a','#9ff0c0','#9fd4ff','#c9a8ff'].forEach((c,i)=>gr.addColorStop(i/4,c));ctx.fillStyle=gr;ctx.fill()}
+    ctx.lineWidth=2;ctx.strokeStyle='#7a3f86';ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.65)';bround(q.x+5,q.y+4,q.w-10,6,3);ctx.fill();
+    if(wood){ctx.strokeStyle='#9a6440';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q.x+8,q.y+18);ctx.lineTo(q.x+q.w-8,q.y+18);ctx.moveTo(q.x+14,q.y+23);ctx.lineTo(q.x+q.w-20,q.y+23);ctx.stroke();
+      if(q.hp<2){ctx.beginPath();ctx.moveTo(q.x+22,q.y+2);ctx.lineTo(q.x+30,q.y+13);ctx.lineTo(q.x+24,q.y+19);ctx.lineTo(q.x+32,q.y+28);ctx.stroke()}}
+    if(q.t==='g'){ctx.fillStyle='#fff';ctx.fillRect(q.x+q.w/2-3,q.y,6,q.h);ctx.font='16px sans-serif';ctx.fillText('🎁',q.x+q.w/2,q.y+q.h/2+1)}
+  }
+  for(const c of b.cats){ctx.save();ctx.translate(c.x,c.y+Math.sin(b.t*8)*3);if(c.v<0)ctx.scale(-1,1);ctx.drawImage(bImg.cat,-36,-42,72,79);ctx.restore()}
+  const pw=b.wide>0?170:112;
+  ctx.drawImage(bImg.bunny,b.px-33,PY+12,66,94);
+  ctx.fillStyle='#e8b080';bround(b.px-pw/2,PY,pw,18,9);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#7a3f86';ctx.stroke();
+  ctx.fillStyle='#fff';bround(b.px-pw/2+8,PY+3,pw-16,4,2);ctx.fill();
+  for(const x of [b.px-pw/2+14,b.px+pw/2-14]){ctx.fillStyle='#ffd6e6';ctx.beginPath();ctx.arc(x,PY+10,10,0,6.29);ctx.fill();ctx.stroke()}
+  for(const o of b.balls){
+    const gr=ctx.createRadialGradient(o.x-4,o.y-4,1,o.x,o.y,BR);gr.addColorStop(0,'#fff');gr.addColorStop(1,b.power>0?`hsl(${b.t*400%360},95%,65%)`:'#ff5fa8');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(o.x,o.y,BR,0,6.29);ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle='#fff';ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle='#7a3f86';ctx.stroke()}
+  for(const d of b.drops){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(d.x,d.y,17,0,6.29);ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='#ff72a8';ctx.stroke();ctx.fillStyle='#c0307c';ctx.font='16px sans-serif';ctx.fillText(BDROP[d.k][0],d.x,d.y+1)}
+  ctx.font='24px "Gaegu", sans-serif';
+  pill(12,14,34+b.hp*26,'❤️'.repeat(b.hp));
+  pill(196,14,120,'🧱 '+b.bricks.length); pill(330,14,108,'🥕 '+b.got);
+  ctx.font='27px "Gaegu", sans-serif';
+  for(const t of b.texts){const x=clamp(t.x,120,330);ctx.lineWidth=5;ctx.strokeStyle='#fff';ctx.strokeText(t.text,x,t.y);ctx.fillStyle=t.color;ctx.fillText(t.text,x,t.y)}
+}
+function brickWin(){
+  const b=brick, s=me(), h=houseOf(s), bonus=30+Math.min(b.lv,10)*6, built=b.lv===h.stage;
+  if(built)h.stage++;
+  bank(b.got+bonus);
+  const part=built&&b.lv<10?HPARTS[b.lv]:'';
+  screen(`<h2 style="margin-top:40px">${built&&h.stage===10?'우리 집 완성!':'공사 성공!'}</h2>
+  <p>${part?`<b>${part}</b> 끝!`:'벽돌을 모두 깼어요!'}<br>모은 당근 ${b.got} + 선물 ${bonus} = 🥕 ${b.got+bonus}</p>
+  <div class="pop" style="margin:10px 0">${houseScene('out',h,380)}</div>
+  <button class="btn" id="next">다음 단계</button><button class="btn sub" id="home">우리 집 꾸미기</button>`);
+  fanfare(h.stage===10&&built); party=3; burst(225,300,50,300);
+  on('#next',()=>brickStart()); on('#home',()=>house());
+  if(h.stage>=10)ui.querySelector('#next').onclick=()=>{sfx.tap();brickStart(b.lv+1)};
+}
+function brickFail(){
+  const b=brick; sfx.lose(); bank(b.got);
+  screen(`<h2 style="margin-top:90px">공이 떨어졌어!</h2><p>괜찮아!<br>모은 당근 <b>${b.got}개</b>는 가져가요 🥕</p>
+  <div style="margin:20px">${sized(bunnySvg(cur,me()),180)}</div><button class="btn" id="again">다시 도전!</button><button class="btn sub" id="home">우리 집</button>`);
+  on('#again',()=>brickStart(b.lv)); on('#home',()=>house());
+}
+cv.addEventListener('pointerdown',e=>{if(!brick)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}brick.tx=pos(e)[0];brickLaunch()});
+cv.addEventListener('pointermove',e=>{if(brick&&(e.pointerType==='mouse'||e.buttons))brick.tx=pos(e)[0]});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)brickPause()});
+
 
 /* ================= 입력·루프 ================= */
 function fit(){const k=Math.min(innerWidth/450,innerHeight/800);app.style.transform=`scale(${k}) translate(-50%,-50%)`;app.style.transformOrigin='0 0'}
@@ -1962,6 +2253,7 @@ function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   requestAnimationFrame(loop);
   try{if(run&&!run.paused&&!run.over){update(dt);if(run&&!run.over)draw()}
+  if(brick&&!brick.paused&&!brick.over){brickStep(dt);if(brick&&!brick.over)brickDraw()}
   fxStep(dt)}catch(e){console.error(e);if(!window.__oops){window.__oops=1;const n=document.createElement('div');n.style.cssText='position:absolute;left:8px;right:8px;bottom:90px;z-index:20;background:#fff;color:#a0004f;border-radius:12px;padding:8px;font-size:14px';n.textContent='앗, 오류: '+e.message;n.onclick=()=>n.remove();app.appendChild(n)}}
 }
 requestAnimationFrame(loop);
